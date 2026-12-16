@@ -47,7 +47,7 @@ export default function Header() {
     <header className={`theme-dark sticky top-0 z-(--z-header) border-b border-line transition-shadow duration-300 bg-deep ${scrolled ? "shadow-[0_8px_32px_-8px_rgba(0,0,0,.6)]" : ""}`}>
       <div className="container-x flex items-center justify-between h-[68px] md:h-[76px] gap-4">
         <Link href="/" aria-label="ВІТРАЖ — на головну" className="shrink-0">
-          <Image src="/logo.png" alt="ВІТРАЖ" width={120} height={60} priority className="h-11 md:h-12 w-auto" />
+          <img src="/logo.svg" alt="ВІТРАЖ" width={1920} height={586} className="h-9 md:h-10 w-auto" />
         </Link>
 
         <nav className="hidden lg:flex items-center gap-1 text-[15px] font-medium" aria-label="Головне меню">

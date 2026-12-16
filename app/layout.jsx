@@ -13,7 +13,7 @@ export const metadata = {
     template: "%s | ВІТРАЖ",
   },
   description: "Металопластикові вікна від офіційного партнера заводу: каталог із цінами, калькулятор, кошик і оформлення замовлення онлайн. Москітні сітки, підвіконня, жалюзі, захисні ролети. Київ та область.",
-  icons: { icon: "/favicon.png" },
+  icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }, { url: "/favicon.png", type: "image/png" }] },
   openGraph: { type: "website", siteName: "ВІТРАЖ", locale: "uk_UA", url: SITE.url },
 };
 

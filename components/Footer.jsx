@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Image from "next/image";
 import { INFO, SITE } from "@/lib/site";
 import { PVC_PROFILES } from "@/lib/catalog";
 import { SHOP_CATEGORIES } from "@/lib/shop";
@@ -21,7 +20,7 @@ export default function Footer() {
         </div>
         <div className="grid gap-12 pt-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1.2fr]">
           <div className="flex flex-col gap-5">
-            <Image src="/logo.png" alt="ВІТРАЖ" width={120} height={60} className="h-14 w-auto self-start" />
+            <img src="/logo.svg" alt="ВІТРАЖ" width={1920} height={586} loading="lazy" className="h-12 w-auto self-start" />
             <p className="small max-w-xs">Офіційний партнер заводу в Україні. Металопластикові вікна та супутні товари з доставкою і монтажем.</p>
             <div className="flex gap-2">
               {[["send", SITE.telegram, "Telegram"], ["chat", SITE.whatsapp, "WhatsApp"], ["insta", SITE.instagram, "Instagram"]].map(([ic, href, label]) => (
