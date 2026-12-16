@@ -162,7 +162,7 @@ export default function HomePage() {
           </Reveal>
           <Reveal delay={120} variant="right">
             <div className="card shadow-[0_40px_80px_-30px_rgba(0,0,0,.25)]">
-              <div className="flex items-center justify-between px-6 py-4 border-b border-line"><p className="font-semibold">Ваш розрахунок</p><span className="chip">IDEAL 4000</span></div>
+              <div className="flex items-center justify-between px-6 py-4 border-b border-line"><p className="font-semibold">Ваш розрахунок</p><span className="chip">Aluplast IDEAL 4000</span></div>
               <div className="grid sm:grid-cols-2 gap-6 p-6 items-center">
                 <div className="panel grid place-items-center p-4 h-48"><WindowDiagram cols={["F", "T", "F"]} width={1900} height={1400} color="anthracite" dims maxW={190} maxH={150} /></div>
                 <dl className="text-sm flex flex-col gap-3">
