@@ -15,7 +15,7 @@ import LaminationViewer from "@/components/LaminationViewer";
 import FAQ from "@/components/FAQ";
 import Icon from "@/components/Icon";
 
-const BRANDS = ["Aluplast", "Viknaland", "Aluprof", "KMD", "Roto", "Siegenia", "RENOLIT"];
+const BRANDS = ["Aluplast", "Viknaland", "Aluprof", "KMD", "Axor", "Winkhaus", "RENOLIT"];
 
 const STATS = [
   { to: 13, suffix: " тис", label: "завершених проєктів" },
@@ -166,7 +166,7 @@ export default function HomePage() {
               <div className="grid sm:grid-cols-2 gap-6 p-6 items-center">
                 <div className="panel grid place-items-center p-4 h-48"><WindowDiagram cols={["F", "T", "F"]} width={1900} height={1400} color="anthracite" dims maxW={190} maxH={150} /></div>
                 <dl className="text-sm flex flex-col gap-3">
-                  {[["Розмір", "1900×1400 мм"], ["Склопакет", "2 камери, 40 мм"], ["Колір", "Антрацит"], ["Фурнітура", "Maco"]].map(([k, v]) => (
+                  {[["Розмір", "1900×1400 мм"], ["Склопакет", "2 камери, 40 мм"], ["Колір", "Антрацит"], ["Фурнітура", "Winkhaus"]].map(([k, v]) => (
                     <div key={k} className="flex justify-between gap-3 border-b border-line pb-2"><dt className="text-text-2">{k}</dt><dd className="font-semibold text-right">{v}</dd></div>
                   ))}
                 </dl>

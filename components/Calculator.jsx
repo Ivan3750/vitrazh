@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { CONFIGS, PVC_PROFILES, getConfig, sashesOf } from "@/lib/catalog";
-import { COLORS, GLASS, HARDWARE, SERVICES, PROFILE_PRICE_M2, calcPrice, fmt } from "@/lib/pricing";
+import { COLORS, GLASS, HARDWARE, SERVICES, PROFILE_PRICE_M2, calcPrice, fmt, glassFor, glassLabel, hardwareFor, fitGlass, fitHardware } from "@/lib/pricing";
 import WindowDiagram from "./WindowDiagram";
 import OrderForm from "./OrderForm";
 import Icon from "./Icon";
@@ -48,10 +48,17 @@ export default function Calculator() {
     if (has(CONFIGS, q.get("config"))) setConfig(q.get("config"));
     if (has(GLASS, q.get("glass"))) setGlass(q.get("glass"));
     if (has(COLORS, q.get("color"))) setColor(q.get("color"));
+    if (has(HARDWARE, q.get("hw"))) setHardware(q.get("hw"));
     const w = +q.get("w"), h = +q.get("h");
     if (w >= LIMITS.min && w <= LIMITS.max) setWidth(w);
     if (h >= LIMITS.min && h <= LIMITS.max) setHeight(h);
   }, []);
+
+  // Склопакет і фурнітура мають бути доступні для вибраного профілю
+  useEffect(() => {
+    setGlass((g) => fitGlass(profile, g));
+    setHardware((h) => fitHardware(profile, h));
+  }, [profile]);
 
   const cfg = getConfig(config);
   const sashes = sashesOf(cfg);
@@ -65,9 +72,9 @@ export default function Calculator() {
     Конфігурація: cfg.label,
     "Розмір, мм": `${width}×${height}`,
     Кількість: String(qty),
-    Склопакет: GLASS.find((g) => g.id === glass).label,
+    Склопакет: glassLabel(profile, glass),
     Колір: COLORS.find((c) => c.id === color).label,
-    Фурнітура: HARDWARE.find((h) => h.id === hardware).label,
+    Фурнітура: HARDWARE.find((h) => h.id === fitHardware(profile, hardware))?.label,
     Послуги: services.map((s) => SERVICES.find((x) => x.id === s)?.label).join(", ") || "—",
     "Орієнтовна сума": fmt(total),
   };
@@ -128,7 +135,7 @@ export default function Calculator() {
 
         <Step n={4} title="Склопакет">
           <div className="grid gap-3 sm:grid-cols-2">
-            {GLASS.map((g) => (
+            {glassFor(profile).map((g) => (
               <Choice key={g.id} active={glass === g.id} onClick={() => setGlass(g.id)} className="px-4 py-3 text-sm font-medium">{g.label}</Choice>
             ))}
           </div>
@@ -146,7 +153,7 @@ export default function Calculator() {
 
         <Step n={6} title="Фурнітура">
           <div className="grid gap-3 sm:grid-cols-2">
-            {HARDWARE.map((h) => (
+            {hardwareFor(profile).map((h) => (
               <Choice key={h.id} active={hardware === h.id} onClick={() => setHardware(h.id)} className="px-4 py-3 text-sm font-medium">{h.label}</Choice>
             ))}
           </div>

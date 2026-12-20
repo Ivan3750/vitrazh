@@ -3,7 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { getProfile, itemPrice, specOf, PROFILE_TAGS } from "@/lib/catalog";
-import { COLORS, GLASS, HARDWARE, fmt } from "@/lib/pricing";
+import { COLORS, glassFor, hardwareFor, fitGlass, fitHardware, fmt } from "@/lib/pricing";
 import { useCart } from "./CartProvider";
 import { cartItemFor } from "./WindowCard";
 import WindowDiagram from "./WindowDiagram";
@@ -15,9 +15,9 @@ const Seg = ({ label, children }) => (
 
 export default function WindowQuickView({ item, initialGlass = "g2", initialColor = "white", onDone }) {
   const { add } = useCart();
-  const [glass, setGlass] = useState(initialGlass);
+  const [glass, setGlass] = useState(fitGlass(item.profile, initialGlass));
   const [color, setColor] = useState(initialColor);
-  const [hardware, setHardware] = useState("axor");
+  const [hardware, setHardware] = useState(fitHardware(item.profile, "axor"));
   const [qty, setQty] = useState(1);
   const profile = getProfile(item.profile);
   const tag = PROFILE_TAGS[item.profile];
@@ -49,9 +49,9 @@ export default function WindowQuickView({ item, initialGlass = "g2", initialColo
         <p className="small">{item.configLabel} вікно {item.width}×{item.height} мм. {profile.tagline}</p>
         <Seg label="Склопакет">
           <div className="grid gap-px bg-line">
-            {GLASS.filter((g) => item.profile !== "lider-58" || g.id === "g1" || g.id === "g2").map((g) => (
+            {glassFor(item.profile).map((g) => (
               <button key={g.id} type="button" onClick={() => setGlass(g.id)} aria-pressed={glass === g.id} className={`flex justify-between px-4 h-11 items-center text-sm font-medium text-left transition-colors ${glass === g.id ? "bg-accent text-on-accent" : "bg-surface text-text-2 hover:text-ink"}`}>
-                {g.label}{g.addM2 ? <span className="text-xs opacity-70">+{g.addM2} грн/м²</span> : null}
+                {g.label}
               </button>
             ))}
           </div>
@@ -67,7 +67,7 @@ export default function WindowQuickView({ item, initialGlass = "g2", initialColo
         </Seg>
         <Seg label="Фурнітура">
           <select className="field" value={hardware} onChange={(e) => setHardware(e.target.value)} aria-label="Фурнітура">
-            {HARDWARE.map((h) => <option key={h.id} value={h.id}>{h.label}</option>)}
+            {hardwareFor(item.profile).map((h) => <option key={h.id} value={h.id}>{h.label}</option>)}
           </select>
         </Seg>
 
@@ -82,7 +82,7 @@ export default function WindowQuickView({ item, initialGlass = "g2", initialColo
           </div>
           <div className="grid gap-2 sm:grid-cols-2">
             <button className="btn btn-primary" onClick={() => { add(cartItemFor(item, glass, color, hardware), qty); onDone?.(); }}><Icon name="bag" size={18} /> Додати в кошик</button>
-            <Link className="btn btn-outline" href={`/calc/?profile=${item.profile}&config=${item.config}&w=${item.width}&h=${item.height}&glass=${glass}&color=${color}`}><Icon name="calc" size={18} /> Змінити розмір</Link>
+            <Link className="btn btn-outline" href={`/calc/?profile=${item.profile}&config=${item.config}&w=${item.width}&h=${item.height}&glass=${glass}&color=${color}&hw=${hardware}`}><Icon name="calc" size={18} /> Змінити розмір</Link>
           </div>
           <Link href={`/catalog/${item.profile}/`} className="small link-u self-start hover:!text-accent-fg">Докладніше про {profile.name} →</Link>
         </div>

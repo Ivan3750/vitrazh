@@ -2,36 +2,35 @@
 import { useState } from "react";
 import Link from "next/link";
 import { getProfile, itemPrice, specOf, PROFILE_TAGS, GLASS_SHORT } from "@/lib/catalog";
-import { COLORS } from "@/lib/pricing";
+import { COLORS, glassFor, glassLabel, fitHardware, HARDWARE } from "@/lib/pricing";
 import { useCart } from "./CartProvider";
 import WindowDiagram from "./WindowDiagram";
 import Icon from "./Icon";
 
-const GLASS_CHOICES = ["g1", "g2", "g2e"];
 const nf = (n) => new Intl.NumberFormat("uk-UA", { maximumFractionDigits: 0 }).format(n).replace(/ /g, " ");
 
 export function cartItemFor(item, glass, color, hardware = "axor") {
-  const glassLabel = { g1: "Однокамерний 24 мм", g2: "Двокамерний 32 мм", g2e: "Двокамерний енергозберігаючий 40 мм", g2n: "Двокамерний шумозахисний" }[glass];
+  const hw = fitHardware(item.profile, hardware);
   const colorLabel = COLORS.find((c) => c.id === color)?.label;
   return {
-    key: `${item.id}|${glass}|${color}|${hardware}`,
+    key: `${item.id}|${glass}|${color}|${hw}`,
     kind: "window",
     title: `Вікно ${item.profileName} ${item.width}×${item.height} мм`,
-    details: [item.configLabel, glassLabel, `Колір: ${colorLabel}`],
-    unitPrice: itemPrice(item, glass, color, hardware),
+    details: [item.configLabel, glassLabel(item.profile, glass), `Колір: ${colorLabel}`, `Фурнітура: ${HARDWARE.find((h) => h.id === hw)?.label}`],
+    unitPrice: itemPrice(item, glass, color, hw),
     meta: { cols: item.cols, width: item.width, height: item.height, color },
   };
 }
 
 export default function WindowCard({ item, onQuick, initialGlass = "g2", initialColor = "white" }) {
+  const choices = glassFor(item.profile).map((g) => g.id);
   const { add } = useCart();
-  const [glass, setGlass] = useState(initialGlass);
+  const [glass, setGlass] = useState(choices.includes(initialGlass) ? initialGlass : choices[0]);
   const [color, setColor] = useState(initialColor);
   const [added, setAdded] = useState(false);
   const profile = getProfile(item.profile);
   const tag = PROFILE_TAGS[item.profile];
   const price = itemPrice(item, glass, color);
-  const choices = item.profile === "lider-58" ? ["g1", "g2"] : GLASS_CHOICES;
   const stats = [
     ["Глибина", specOf(profile, "Монтажна глибина")?.replace(" мм", "")],
     ["Камер", specOf(profile, "Кількість камер")?.replace(/\s/g, "")],
