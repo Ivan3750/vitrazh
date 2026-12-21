@@ -123,7 +123,7 @@
   .btn-block { width: 100%; }
   .btn-icon { width: 40px; padding: 0; }
   .btn-primary { background: var(--color-accent); color: var(--color-on-accent); }
-  .btn-primary:hover { background: var(--color-accent-hover); box-shadow: 0 0 0 4px rgba(216,244,34,.25), 0 12px 32px -8px rgba(160,190,0,.6); }
+  .btn-primary:hover { background: var(--color-accent-hover); }
   .btn-dark { background: var(--color-ink); color: var(--color-bg); }
   .btn-dark:hover { background: var(--color-accent); color: #0a0a0a; }
   .btn-outline { background: var(--color-surface-2); color: var(--color-ink); }
@@ -140,9 +140,9 @@
   select.field { appearance: none; background-image: var(--select-arrow); background-repeat: no-repeat; background-position: right 16px center; padding-right: 40px; }
 
   /* Картка */
-  .card { position: relative; background: var(--color-surface); box-shadow: 0 1px 2px rgba(0,0,0,.05), 0 8px 24px -16px rgba(0,0,0,.18); transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s; }
+  .card { position: relative; background: var(--color-surface); transition: background-color .25s, transform .35s cubic-bezier(.2,.7,.2,1); }
   @media (hover: hover) and (pointer: fine) {
-    .card:hover { transform: translateY(-4px); box-shadow: 0 2px 4px rgba(0,0,0,.06), 0 28px 48px -20px rgba(0,0,0,.3); }
+    .card:hover { transform: translateY(-3px); }
   }
 
   .chip { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding-inline: 12px; font-size: .9375rem; font-weight: 600; background: var(--color-surface-2); color: var(--color-ink); }

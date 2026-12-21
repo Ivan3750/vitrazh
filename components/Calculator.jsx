@@ -172,7 +172,7 @@ export default function Calculator() {
         </Step>
       </div>
 
-      <aside className="lg:sticky lg:top-28 bg-surface shadow-[0_32px_64px_-24px_rgba(0,0,0,.8)] p-5 md:p-6">
+      <aside className="lg:sticky lg:top-28 bg-surface p-5 md:p-6">
         <h2 className="text-lg font-bold text-ink">Ваш розрахунок</h2>
         <div className="mt-3 grid place-items-center bg-soft p-4">
           <WindowDiagram cols={cfg.cols} width={+width || 1000} height={+height || 1000} color={color} dims maxW={200} maxH={170} />

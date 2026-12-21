@@ -23,19 +23,19 @@ export default function ShopGrid({ products }) {
                 {p.badge && <span className="badge absolute left-4 top-4 z-10">{p.badge}</span>}
                 <span className="absolute inset-x-0 bottom-0 z-10 bg-deep/80 text-white text-xs font-semibold tracking-widest uppercase px-4 py-3 translate-y-full group-hover:translate-y-0 transition-transform duration-300 flex items-center justify-between">Налаштувати <Icon name="arrow" size={14} /></span>
               </button>
-              <div className="p-6 flex-1 flex flex-col gap-4">
+              <div className="p-5 flex-1 flex flex-col gap-4">
                 <div className="flex flex-col gap-1">
-                  <h3 className="h3">{p.title}</h3>
-                  <p className="small">{p.short}</p>
+                  <h3 className="text-xl font-bold leading-tight text-ink">{p.title}</h3>
+                  <p className="text-sm text-text-2">{p.short}</p>
                 </div>
                 {p.features && (
                   <ul className="flex flex-col gap-2 text-sm text-text-2">
-                    {p.features.slice(0, 3).map((f) => <li key={f} className="flex gap-2"><span className="mt-1.5 w-1.5 h-1.5 bg-accent shrink-0 shadow-[0_0_0_1px_rgba(0,0,0,.25)]" />{f}</li>)}
+                    {p.features.slice(0, 3).map((f) => <li key={f} className="flex gap-2"><span className="mt-2 w-1.5 h-1.5 bg-ink/40 shrink-0" />{f}</li>)}
                   </ul>
                 )}
                 <div className="mt-auto flex items-end justify-between gap-3 pt-2">
-                  <div><p className="meta">від</p><p className="num text-3xl leading-none mt-1 whitespace-nowrap">{nf(minPrice(p))}<span className="text-base text-text-2 ml-1.5">грн</span></p></div>
-                  <button type="button" className="btn btn-primary btn-sm" onClick={() => setActive(p)}>Обрати</button>
+                  <div><p className="text-xs text-text-3">від</p><p className="num text-[2rem] leading-none mt-1 whitespace-nowrap text-ink">{nf(minPrice(p))}<span className="text-base text-text-2 ml-1.5">грн</span></p></div>
+                  <button type="button" className="btn btn-primary !px-5" onClick={() => setActive(p)}>Обрати</button>
                 </div>
               </div>
             </article>

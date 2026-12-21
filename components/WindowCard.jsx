@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { getProfile, itemPrice, specOf, PROFILE_TAGS, GLASS_SHORT } from "@/lib/catalog";
+import { getProfile, itemPrice, specOf, PROFILE_TAGS } from "@/lib/catalog";
 import { COLORS, glassFor, glassLabel, fitHardware, HARDWARE } from "@/lib/pricing";
 import { useCart } from "./CartProvider";
 import WindowDiagram from "./WindowDiagram";
@@ -31,72 +31,55 @@ export default function WindowCard({ item, onQuick, initialGlass = "g2", initial
   const profile = getProfile(item.profile);
   const tag = PROFILE_TAGS[item.profile];
   const price = itemPrice(item, glass, color);
-  const stats = [
-    ["Профіль", specOf(profile, "Монтажна глибина")],
-    ["Камер", specOf(profile, "Кількість камер")?.replace(/\s/g, "")],
-    ["Uf", specOf(profile, "Коефіцієнт теплопередачі")?.replace(" Вт/м²K", "").replace(" Вт/Км²", "")],
-  ].filter((r) => r[1]);
+  const specs = [
+    specOf(profile, "Монтажна глибина"),
+    specOf(profile, "Кількість камер") && `${specOf(profile, "Кількість камер").replace(/\s/g, "")} камер`,
+    specOf(profile, "Коефіцієнт теплопередачі") && `Uf ${specOf(profile, "Коефіцієнт теплопередачі").replace(" Вт/м²K", "").replace(" Вт/Км²", "")}`,
+  ].filter(Boolean);
   const colorName = COLORS.find((c) => c.id === color)?.label;
+  const glasses = glassFor(item.profile);
 
   return (
-    <article className="card flex flex-col h-full group overflow-hidden">
-      <div className="relative bg-[#ebeae4] h-72 grid place-items-center px-8 pt-12 pb-8">
-        <div className="absolute inset-x-4 top-4 z-10 flex items-start justify-between gap-2">
-          {tag ? <span className="badge">{tag.tag}</span> : <span />}
-          <span className="chip !h-8 !bg-white/80 num !font-medium whitespace-nowrap shrink-0">{item.width} × {item.height} мм</span>
-        </div>
-        <button type="button" onClick={() => onQuick?.(item, glass, color)} className="relative z-0 w-full grid place-items-center transition-transform duration-500 group-hover:scale-[1.04]" aria-label={`Детальніше: ${item.configLabel} ${item.width}×${item.height}`}>
-          <WindowDiagram cols={item.cols} width={item.width} height={item.height} color={color} maxW={item.cols.length > 2 ? 280 : 230} maxH={200} />
-        </button>
-      </div>
+    <article className="card flex flex-col h-full group">
+      <button type="button" onClick={() => onQuick?.(item, glass, color)} className="relative bg-[#efeee9] h-52 grid place-items-center px-8 pt-8 pb-6 overflow-hidden" aria-label={`Деталі: ${item.configLabel} ${item.width}×${item.height}`}>
+        {tag && <span className="badge absolute left-3 top-3 z-10">{tag.tag}</span>}
+        <span className="absolute right-3 top-3 z-10 h-7 px-2.5 inline-flex items-center bg-white text-sm font-semibold text-ink whitespace-nowrap">{item.width} × {item.height}</span>
+        <span className="w-full grid place-items-center transition-transform duration-500 group-hover:scale-[1.04]">
+          <WindowDiagram cols={item.cols} width={item.width} height={item.height} color={color} maxW={item.cols.length > 2 ? 250 : 200} maxH={160} />
+        </span>
+      </button>
 
-      <div className="p-6 flex-1 flex flex-col gap-5">
-        <div className="flex flex-col gap-1.5">
-          <Link href={`/catalog/${item.profile}/`} className="text-sm font-semibold text-accent-fg hover:underline self-start">{item.profileName}</Link>
-          <h3 className="h3">{item.configLabel} вікно</h3>
-          <p className="text-sm text-text-2">{item.configHint}</p>
-        </div>
+      <div className="p-5 flex-1 flex flex-col">
+        <p className="text-sm text-text-3">{item.profileName}</p>
+        <h3 className="mt-1 text-xl font-bold leading-tight text-ink">
+          <button type="button" onClick={() => onQuick?.(item, glass, color)} className="text-left hover:underline underline-offset-4 decoration-1">{item.configLabel} вікно</button>
+        </h3>
+        <p className="mt-1.5 text-sm text-text-2">{specs.join(" · ")}</p>
 
-        <dl className="grid grid-cols-3 border-y border-line divide-x divide-line">
-          {stats.map(([k, v]) => (
-            <div key={k} className="py-3 px-2 first:pl-0 flex flex-col gap-1">
-              <dd className="num text-xl leading-none">{v}</dd>
-              <dt className="text-xs text-text-3">{k}</dt>
+        <div className="mt-4 pt-4 border-t border-line flex flex-col gap-3">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex gap-1.5" role="radiogroup" aria-label="Колір">
+              {COLORS.map((c) => (
+                <button key={c.id} type="button" role="radio" aria-checked={color === c.id} aria-label={c.label} title={c.label} onClick={() => setColor(c.id)}
+                  className={`w-7 h-7 transition-transform shadow-[inset_0_0_0_1px_rgba(0,0,0,.2)] ${color === c.id ? "ring-2 ring-sel ring-offset-2 ring-offset-surface" : "hover:scale-110"}`} style={{ background: c.swatch }} />
+              ))}
             </div>
-          ))}
-        </dl>
-
-        <div className="flex flex-col gap-2">
-          <p className="text-sm text-text-2">Колір: <b className="text-ink font-semibold">{colorName}</b></p>
-          <div className="flex gap-2" role="radiogroup" aria-label="Колір">
-            {COLORS.map((c) => (
-              <button key={c.id} type="button" role="radio" aria-checked={color === c.id} aria-label={c.label} title={c.label} onClick={() => setColor(c.id)}
-                className={`w-9 h-9 transition-all shadow-[inset_0_0_0_1px_rgba(0,0,0,.2)] ${color === c.id ? "ring-2 ring-sel ring-offset-2 ring-offset-surface" : "hover:scale-110"}`} style={{ background: c.swatch }} />
-            ))}
+            <span className="text-sm text-text-2">{colorName}</span>
           </div>
+          <label className="sr-only" htmlFor={`gl-${item.id}`}>Склопакет</label>
+          <select id={`gl-${item.id}`} className="field !h-10 !text-sm !pl-3" value={glass} onChange={(e) => setGlass(e.target.value)}>
+            {glasses.map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}
+          </select>
         </div>
 
-        <div className="flex flex-col gap-2">
-          <p className="text-sm text-text-2">Склопакет: <b className="text-ink font-semibold">{glassLabel(item.profile, glass)}</b></p>
-          <div className={`grid gap-1 bg-surface-2 p-1 ${choices.length === 3 ? "grid-cols-3" : "grid-cols-2"}`} role="radiogroup" aria-label="Склопакет">
-            {choices.map((g) => (
-              <button key={g} type="button" role="radio" aria-checked={glass === g} onClick={() => setGlass(g)}
-                className={`h-10 px-1 text-xs font-semibold transition-colors ${glass === g ? "bg-ink text-bg" : "text-text-2 hover:text-ink hover:bg-surface"}`}>{GLASS_SHORT[g]}</button>
-            ))}
+        <div className="mt-auto pt-5 flex items-end justify-between gap-3">
+          <div>
+            <p className="num text-[2rem] leading-none whitespace-nowrap text-ink">{nf(price)}<span className="text-base text-text-2 ml-1">грн</span></p>
+            <p className="text-xs text-text-3 mt-1.5">без монтажу</p>
           </div>
-        </div>
-
-        <div className="mt-auto flex flex-col gap-4 pt-1">
-          <div className="flex flex-col gap-1.5">
-            <p className="num text-[2.5rem] leading-none whitespace-nowrap">{nf(price)}<span className="text-lg text-text-2 ml-1.5">грн</span></p>
-            <span className="text-xs text-text-3">за конструкцію, без монтажу</span>
-          </div>
-          <div className="grid grid-cols-[1fr_auto] gap-2">
-            <button className={`btn ${added ? "btn-dark" : "btn-primary"} !px-3`} onClick={() => { add(cartItemFor(item, glass, color)); setAdded(true); setTimeout(() => setAdded(false), 1200); }}>
-              {added ? <><Icon name="check" size={18} /> Додано</> : <><Icon name="bag" size={18} /> В кошик</>}
-            </button>
-            <button className="btn btn-outline !px-4" onClick={() => onQuick?.(item, glass, color)}>Деталі</button>
-          </div>
+          <button className={`btn ${added ? "btn-dark" : "btn-primary"} !px-4 shrink-0`} onClick={() => { add(cartItemFor(item, glass, color)); setAdded(true); setTimeout(() => setAdded(false), 1200); }} aria-label="Додати в кошик">
+            {added ? <><Icon name="check" size={18} /> Додано</> : <><Icon name="bag" size={18} /> В кошик</>}
+          </button>
         </div>
       </div>
     </article>
