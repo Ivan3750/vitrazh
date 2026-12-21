@@ -10,7 +10,7 @@ export default function MobileBar() {
   const { count } = useCart();
   const path = usePathname();
   if (path?.startsWith("/checkout")) return null;
-  const item = "flex-1 flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-text-2 active:text-accent-fg min-h-[56px]";
+  const item = "flex-1 flex flex-col items-center justify-center gap-1 text-xs font-semibold text-text-2 active:text-accent-fg min-h-[56px]";
   return (
     <nav className="theme-dark lg:hidden fixed bottom-0 inset-x-0 z-(--z-bar) bg-deep/92 backdrop-blur-lg border-t border-line pb-[env(safe-area-inset-bottom)]" aria-label="Швидкі дії">
       <div className="flex">

@@ -19,7 +19,7 @@ export default function ShopGrid({ products }) {
           <Reveal as="li" key={p.id} delay={(i % 3) * 80}>
             <article className="card group flex flex-col h-full overflow-hidden">
               <button type="button" onClick={() => setActive(p)} className="zoom-img relative block aspect-[4/3] bg-surface-2 text-left overflow-hidden" aria-label={`Налаштувати: ${p.title}`}>
-                {p.image ? <Image src={p.image} alt={p.title} fill sizes="(min-width:1024px) 400px, (min-width:640px) 50vw, 100vw" className="object-cover" /> : <ProductArt className="absolute inset-0 w-full h-full" />}
+                {p.image ? <Image src={p.image} alt={p.title} fill sizes="(min-width:1024px) 400px, (min-width:640px) 50vw, 100vw" className="object-cover" /> : <ProductArt depth={p.depth} className="absolute inset-0 w-full h-full" />}
                 {p.badge && <span className="badge absolute left-4 top-4 z-10">{p.badge}</span>}
                 <span className="absolute inset-x-0 bottom-0 z-10 bg-deep/80 text-white text-xs font-semibold tracking-widest uppercase px-4 py-3 translate-y-full group-hover:translate-y-0 transition-transform duration-300 flex items-center justify-between">Налаштувати <Icon name="arrow" size={14} /></span>
               </button>

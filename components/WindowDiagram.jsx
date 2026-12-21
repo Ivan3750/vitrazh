@@ -1,33 +1,73 @@
+import { useId } from "react";
+
+// Реалістичні кольори профілю (без градієнтів: об'єм — пласкими світлими/темними гранями)
+// white — RAL 9016, anthracite — RAL 7016, brown — «темний горіх», golden-oak — «золотий дуб» (ламінація з текстурою)
 const FRAMES = {
-  white: { a: "#f7f7f3", b: "#e6e6e0", edge: "#8a8a84" },
-  anthracite: { a: "#454b51", b: "#383e43", edge: "#16181a" },
-  brown: { a: "#6b4632", b: "#573828", edge: "#2a1a10" },
-  "golden-oak": { a: "#cf9a55", b: "#b9843f", edge: "#6e4614" },
+  white: { face: "#f2f1eb", light: "#ffffff", shade: "#d8d7cf", edge: "#a3a29a", handle: "#fbfbf8", grain: null },
+  anthracite: { face: "#3d4348", light: "#4d545a", shade: "#2d3236", edge: "#17191b", handle: "#3d4348", grain: null },
+  brown: { face: "#4e3323", light: "#61412d", shade: "#3b261a", edge: "#1e120b", handle: "#4e3323", grain: "#2a190f" },
+  "golden-oak": { face: "#b3742f", light: "#c78a43", shade: "#965b20", edge: "#5a3310", handle: "#8a5420", grain: "#7a4513" },
 };
 
 /**
  * Креслення-візуалізація вікна. Пропорції відповідають розмірам, колір рами — вибраному кольору.
- * cols: "F" — глуха стулка, "T" — поворотно-відкидна. dims — показати розміри.
+ * cols: "F" — глуха частина, "T" — поворотно-відкидна стулка (ліва половина — петлі ліворуч, права — праворуч).
+ * dims — показати розміри.
  */
 export default function WindowDiagram({ cols = ["T"], width = 1000, height = 1300, color = "white", dims = false, className = "", maxW = 220, maxH = 220 }) {
-    const f = FRAMES[color] ?? FRAMES.white;
+  const uid = useId().replace(/:/g, "");
+  const f = FRAMES[color] ?? FRAMES.white;
   const ratio = width / height;
   let vw = 100;
   let vh = 100 / ratio;
   if (vh > 100) { vh = 100; vw = 100 * ratio; }
-  const pad = dims ? 9 : 2;
-  const frame = Math.max(4, Math.min(vw, vh) * 0.075);
+  const pad = dims ? 10 : 3;
+  const frame = Math.max(4, Math.min(vw, vh) * 0.07);
   const n = cols.length;
   const innerW = vw - frame * 2;
   const innerH = vh - frame * 2;
   const colW = innerW / n;
-  const mull = 2.2; // імпост
-  const sash = Math.max(2.4, frame * 0.55);
+  const mull = 2.6; // імпост
+  const sash = Math.max(2.6, frame * 0.62);
+  const bevel = Math.max(0.9, frame * 0.22);
+  const grainFill = f.grain ? `url(#g${uid})` : f.face;
+
+  // Рамка з об'ємом: верх/ліво світліші, низ/право темніші
+  const Bevel = ({ x, y, w, h, t }) => (
+    <>
+      <rect x={x} y={y} width={w} height={h} fill={grainFill} />
+      <polygon points={`${x},${y} ${x + w},${y} ${x + w - t},${y + t} ${x + t},${y + t} ${x + t},${y + h - t} ${x},${y + h}`} fill={f.light} opacity=".7" />
+      <polygon points={`${x + w},${y} ${x + w},${y + h} ${x},${y + h} ${x + t},${y + h - t} ${x + w - t},${y + h - t} ${x + w - t},${y + t}`} fill={f.shade} opacity=".75" />
+      <rect x={x} y={y} width={w} height={h} fill="none" stroke={f.edge} strokeWidth=".4" />
+    </>
+  );
+
+  const Glass = ({ x, y, w, h }) => (
+    <g>
+      <rect x={x - 0.5} y={y - 0.5} width={w + 1} height={h + 1} fill="#2b2d2f" />
+      <rect x={x} y={y} width={w} height={h} fill="#cfe4ee" />
+      <rect x={x} y={y + h * 0.62} width={w} height={h * 0.38} fill="#b8d4e1" opacity=".55" />
+      <polygon points={`${x},${y + h * 0.18} ${x + w * 0.62},${y} ${x + w * 0.86},${y} ${x},${y + h * 0.5}`} fill="#fff" opacity=".42" />
+      <polygon points={`${x},${y + h * 0.58} ${x + w},${y + h * 0.16} ${x + w},${y + h * 0.24} ${x},${y + h * 0.66}`} fill="#fff" opacity=".22" />
+    </g>
+  );
+
   return (
     <svg viewBox={`${-pad} ${-pad} ${vw + pad * 2} ${vh + pad * 2}`} className={className} style={{ maxWidth: maxW, maxHeight: maxH, width: "100%", height: "auto" }} role="img" aria-label={`Вікно ${width}×${height} мм`}>
+      {f.grain && (
+        <defs>
+          <pattern id={`g${uid}`} width="14" height="3.2" patternUnits="userSpaceOnUse">
+            <rect width="14" height="3.2" fill={f.face} />
+            <path d="M0 .9 Q3.5 .4 7 .9 T14 .9" stroke={f.grain} strokeOpacity=".28" strokeWidth=".35" fill="none" />
+            <path d="M0 2.3 Q4 2.8 8 2.2 T14 2.4" stroke={f.grain} strokeOpacity=".18" strokeWidth=".3" fill="none" />
+          </pattern>
+        </defs>
+      )}
+      {/* тінь на стіні */}
+      <rect x="1.2" y="1.6" width={vw} height={vh} fill="#000" opacity=".1" />
       {/* зовнішня рама */}
-      <rect x="0" y="0" width={vw} height={vh} fill={f.a} stroke={f.edge} strokeWidth=".6" />
-      <rect x={frame * 0.32} y={frame * 0.32} width={vw - frame * 0.64} height={vh - frame * 0.64} fill="none" stroke={f.edge} strokeOpacity=".35" strokeWidth=".35" />
+      <Bevel x={0} y={0} w={vw} h={vh} t={bevel} />
+      <rect x={frame - 0.6} y={frame - 0.6} width={innerW + 1.2} height={innerH + 1.2} fill={f.shade} />
       {cols.map((c, i) => {
         const x = frame + i * colW + (i > 0 ? mull / 2 : 0);
         const w = colW - (i > 0 ? mull / 2 : 0) - (i < n - 1 ? mull / 2 : 0);
@@ -35,34 +75,37 @@ export default function WindowDiagram({ cols = ["T"], width = 1000, height = 130
         const h = innerH;
         const left = i < n / 2;
         const open = c === "T";
-        const gx = x + (open ? sash : 1.6);
-        const gy = y + (open ? sash : 1.6);
-        const gw = w - (open ? sash * 2 : 3.2);
-        const gh = h - (open ? sash * 2 : 3.2);
+        const bead = 1.5; // штапик глухої частини
+        const gx = x + (open ? sash : bead);
+        const gy = y + (open ? sash : bead);
+        const gw = w - (open ? sash * 2 : bead * 2);
+        const gh = h - (open ? sash * 2 : bead * 2);
+        const hx = left ? x + w - sash * 0.5 : x + sash * 0.5;
+        const hy = y + h / 2;
         return (
           <g key={i}>
-            {open && <rect x={x} y={y} width={w} height={h} fill={f.b} stroke={f.edge} strokeWidth=".5" />}
-            <rect x={gx} y={gy} width={gw} height={gh} fill="#bfe3fa" stroke={f.edge} strokeOpacity=".7" strokeWidth=".4" />
-            <polygon points={`${gx},${gy} ${gx + gw * 0.55},${gy} ${gx},${gy + gh * 0.5}`} fill="#fff" opacity=".6" />
-            <polygon points={`${gx + gw},${gy + gh} ${gx + gw * 0.55},${gy + gh} ${gx + gw},${gy + gh * 0.62}`} fill="#7fc0ec" opacity=".35" />
+            {open ? <Bevel x={x} y={y} w={w} h={h} t={bevel * 0.8} /> : <rect x={x} y={y} width={w} height={h} fill={grainFill} stroke={f.edge} strokeWidth=".3" />}
+            <Glass x={gx} y={gy} w={gw} h={gh} />
             {open && (
               <>
-                <polyline points={left ? `${gx + gw},${gy + gh / 2} ${gx},${gy} ${gx},${gy + gh} ${gx + gw},${gy + gh / 2}` : `${gx},${gy + gh / 2} ${gx + gw},${gy} ${gx + gw},${gy + gh} ${gx},${gy + gh / 2}`} fill="none" stroke="#0a0a0a" strokeOpacity=".75" strokeWidth=".55" strokeDasharray="2.2 1.8" />
-                <polyline points={`${gx},${gy + gh} ${gx + gw / 2},${gy} ${gx + gw},${gy + gh}`} fill="none" stroke="#0a0a0a" strokeOpacity=".4" strokeWidth=".5" strokeDasharray="2.2 1.8" />
-                <rect x={left ? x + w - sash * 0.78 : x + sash * 0.1} y={y + h / 2 - 3.2} width={sash * 0.68} height="6.4" fill="#d9d9d2" stroke="#555" strokeWidth=".25" />
+                <polyline points={left ? `${gx + gw},${gy + gh / 2} ${gx},${gy} ${gx},${gy + gh} ${gx + gw},${gy + gh / 2}` : `${gx},${gy + gh / 2} ${gx + gw},${gy} ${gx + gw},${gy + gh} ${gx},${gy + gh / 2}`} fill="none" stroke="#1a1a1a" strokeOpacity=".6" strokeWidth=".45" strokeDasharray="2 1.6" />
+                <polyline points={`${gx},${gy + gh} ${gx + gw / 2},${gy} ${gx + gw},${gy + gh}`} fill="none" stroke="#1a1a1a" strokeOpacity=".35" strokeWidth=".4" strokeDasharray="2 1.6" />
+                {/* ручка: розетка + важіль */}
+                <rect x={hx - 0.95} y={hy - 2.4} width="1.9" height="4.8" fill={f.handle} stroke="#000" strokeOpacity=".35" strokeWidth=".25" />
+                <rect x={hx - 0.55} y={hy - 0.6} width="1.1" height="6.2" fill={f.handle} stroke="#000" strokeOpacity=".35" strokeWidth=".25" />
               </>
             )}
           </g>
         );
       })}
       {dims && (
-        <g fill="currentColor" fillOpacity=".6" stroke="currentColor" strokeOpacity=".4" strokeWidth=".35" fontSize="4.2" fontFamily="system-ui">
-          <line x1="0" y1={vh + 4} x2={vw} y2={vh + 4} />
-          <line x1="0" y1={vh + 2.4} x2="0" y2={vh + 5.6} /><line x1={vw} y1={vh + 2.4} x2={vw} y2={vh + 5.6} />
-          <text x={vw / 2} y={vh + 8.4} textAnchor="middle" stroke="none">{width}</text>
-          <line x1={vw + 4} y1="0" x2={vw + 4} y2={vh} />
-          <line x1={vw + 2.4} y1="0" x2={vw + 5.6} y2="0" /><line x1={vw + 2.4} y1={vh} x2={vw + 5.6} y2={vh} />
-          <text x={vw + 8.2} y={vh / 2} textAnchor="middle" stroke="none" transform={`rotate(90 ${vw + 8.2} ${vh / 2})`}>{height}</text>
+        <g fill="currentColor" fillOpacity=".65" stroke="currentColor" strokeOpacity=".45" strokeWidth=".35" fontSize="4.4" fontFamily="system-ui">
+          <line x1="0" y1={vh + 4.5} x2={vw} y2={vh + 4.5} />
+          <line x1="0" y1={vh + 2.9} x2="0" y2={vh + 6.1} /><line x1={vw} y1={vh + 2.9} x2={vw} y2={vh + 6.1} />
+          <text x={vw / 2} y={vh + 9.4} textAnchor="middle" stroke="none">{width}</text>
+          <line x1={vw + 4.5} y1="0" x2={vw + 4.5} y2={vh} />
+          <line x1={vw + 2.9} y1="0" x2={vw + 6.1} y2="0" /><line x1={vw + 2.9} y1={vh} x2={vw + 6.1} y2={vh} />
+          <text x={vw + 9} y={vh / 2} textAnchor="middle" stroke="none" transform={`rotate(90 ${vw + 9} ${vh / 2})`}>{height}</text>
         </g>
       )}
     </svg>

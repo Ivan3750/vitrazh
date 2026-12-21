@@ -145,7 +145,7 @@ export default function Calculator() {
           <div className="flex flex-wrap gap-3">
             {COLORS.map((c) => (
               <Choice key={c.id} active={color === c.id} onClick={() => setColor(c.id)} className="px-3 py-2 flex items-center gap-2 text-sm font-medium">
-                <span className="w-6 h-6" style={{ background: c.swatch }} />{c.label}
+                <span className="w-6 h-6 shadow-[inset_0_0_0_1px_rgba(0,0,0,.25)]" style={{ background: c.swatch }} />{c.label}
               </Choice>
             ))}
           </div>

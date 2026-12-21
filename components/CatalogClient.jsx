@@ -8,6 +8,7 @@ import Modal from "./Modal";
 import Reveal from "./Reveal";
 import Icon from "./Icon";
 import ShopTabs from "./ShopTabs";
+import WindowDiagram from "./WindowDiagram";
 
 const ALL = buildCatalog();
 const PRICES = ALL.map((i) => itemPrice(i, "g2", "white"));
@@ -19,17 +20,17 @@ const toggle = (set, v) => { const n = new Set(set); n.has(v) ? n.delete(v) : n.
 function Group({ title, children }) {
   return (
     <fieldset className="border-b border-line pb-5 last:border-0">
-      <legend className="eyebrow !text-text-3 mb-4 before:hidden">{title}</legend>
+      <legend className="text-sm font-bold text-ink mb-4">{title}</legend>
       <div className="flex flex-col gap-2.5">{children}</div>
     </fieldset>
   );
 }
 
-function Check({ label, checked, onChange, count }) {
+function Check({ label, sub, checked, onChange, count }) {
   return (
-    <label className="flex items-center gap-3 text-sm cursor-pointer min-h-8 text-text-2 hover:text-ink transition-colors">
-      <input type="checkbox" checked={checked} onChange={onChange} className="w-4 h-4 accent-accent" />
-      <span className="flex-1">{label}</span>
+    <label className="flex items-center gap-3 text-[.9375rem] cursor-pointer min-h-10 text-text-2 hover:text-ink transition-colors">
+      <input type="checkbox" checked={checked} onChange={onChange} className="w-5 h-5 accent-[#0a0a0a] shrink-0" />
+      <span className="flex-1 leading-tight"><span className={checked ? "text-ink font-semibold" : ""}>{label}</span>{sub && <span className="block text-xs text-text-3 mt-0.5">{sub}</span>}</span>
       {count != null && <span className="text-xs text-text-3 num">{count}</span>}
     </label>
   );
@@ -78,16 +79,11 @@ export default function CatalogClient() {
     <div className="flex flex-col gap-5">
       <Group title="Профільна система">
         {PVC_PROFILES.filter((p) => ALL.some((i) => i.profile === p.slug)).map((p) => (
-          <Check key={p.slug} label={p.name} checked={profiles.has(p.slug)} onChange={() => upd(setProfiles)(p.slug)} count={countBy("profile", p.slug)} />
-        ))}
-      </Group>
-      <Group title="Конфігурація">
-        {CONFIGS.map((c) => (
-          <Check key={c.id} label={c.label} checked={cfgs.has(c.id)} onChange={() => upd(setCfgs)(c.id)} count={countBy("config", c.id)} />
+          <Check key={p.slug} label={p.name} sub={PROFILE_TAGS[p.slug]?.tag} checked={profiles.has(p.slug)} onChange={() => upd(setProfiles)(p.slug)} count={countBy("profile", p.slug)} />
         ))}
       </Group>
       <div>
-        <p className="eyebrow !text-text-3 mb-4 before:hidden">Ціна до: <span className="accent-text normal-case tracking-normal text-sm">{fmt(maxPrice)}</span></p>
+        <p className="text-sm font-bold text-ink mb-4">Ціна до: <span className="num text-lg font-medium ml-1">{fmt(maxPrice)}</span></p>
         <input type="range" min={3000} max={PRICE_MAX} step={500} value={maxPrice} onChange={(e) => { setMaxPrice(+e.target.value); setShown(PAGE); }} className="w-full accent-accent" aria-label="Максимальна ціна" />
       </div>
       <button onClick={reset} className="btn btn-outline btn-sm btn-block">Скинути фільтри</button>
@@ -96,26 +92,45 @@ export default function CatalogClient() {
 
   return (
     <div className="flex flex-col gap-8"><ShopTabs active="windows" />
-    <div className="grid gap-10 lg:grid-cols-[272px_1fr]">
+    <div className="grid gap-10 lg:grid-cols-[256px_1fr]">
       <aside className="hidden lg:block self-start sticky top-28 bg-surface p-6">{filters}</aside>
 
       <div className="min-w-0">
+        {/* Швидкий вибір типу вікна */}
+        <div className="-mx-5 px-5 md:mx-0 md:px-0 mb-6 overflow-x-auto no-scrollbar">
+          <div className="flex md:grid md:grid-cols-7 gap-2 min-w-max md:min-w-0" role="group" aria-label="Тип вікна">
+            <button type="button" onClick={() => { setCfgs(new Set()); setShown(PAGE); }} aria-pressed={!cfgs.size}
+              className={`w-28 md:w-auto flex flex-col items-center justify-center gap-2 p-3 min-h-28 text-sm font-semibold transition-colors ${!cfgs.size ? "bg-ink text-bg" : "bg-surface text-text-2 hover:text-ink"}`}>
+              <Icon name="grid" size={22} />Усі типи
+            </button>
+            {CONFIGS.map((c) => {
+              const on = cfgs.has(c.id);
+              return (
+                <button key={c.id} type="button" onClick={() => upd(setCfgs)(c.id)} aria-pressed={on}
+                  className={`w-28 md:w-auto flex flex-col items-center justify-between gap-2 p-3 min-h-28 text-xs font-semibold leading-tight text-center transition-all ${on ? "bg-accent/25 ring-2 ring-sel text-ink" : "bg-surface text-text-2 hover:text-ink"}`}>
+                  <WindowDiagram cols={c.cols} width={c.cols.length * 520} height={1200} maxW={c.cols.length * 30} maxH={64} />
+                  {c.short ?? c.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
         <div className="flex flex-wrap items-center gap-3 mb-6">
-          <div className="relative flex-1 min-w-[200px]">
+          <div className="relative w-full md:w-auto md:flex-1 md:min-w-[200px]">
             <Icon name="search" size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-text-3" />
             <input type="search" value={q} onChange={(e) => { setQ(e.target.value); setShown(PAGE); }} placeholder="Пошук: профіль, розмір, хіт…" className="field !pl-11" aria-label="Пошук по каталогу" />
           </div>
-          <button className="lg:hidden btn btn-outline" onClick={() => setFiltersOpen(true)}>
+          <button className="lg:hidden btn btn-outline flex-1 md:flex-none" onClick={() => setFiltersOpen(true)}>
             <Icon name="filter" size={16} /> Фільтри{active ? ` (${active})` : ""}
           </button>
           <label className="sr-only" htmlFor="sort">Сортування</label>
-          <select id="sort" className="field !w-auto" value={sort} onChange={(e) => setSort(e.target.value)}>
+          <select id="sort" className="field flex-1 md:flex-none md:!w-auto" value={sort} onChange={(e) => setSort(e.target.value)}>
             <option value="price-asc">Спочатку дешевші</option>
             <option value="price-desc">Спочатку дорожчі</option>
             <option value="name">За назвою</option>
           </select>
         </div>
-        <p className="small mb-6">Знайдено: <b className="text-ink num">{list.length}</b> · ціни вказані за двокамерний склопакет, білий профіль — змінюйте на картці</p>
+        <p className="small mb-6">Знайдено <b className="text-ink">{list.length}</b> {list.length % 10 === 1 && list.length % 100 !== 11 ? "вікно" : [2, 3, 4].includes(list.length % 10) && ![12, 13, 14].includes(list.length % 100) ? "вікна" : "вікон"} · ціна за двокамерний склопакет і білий профіль — колір і скло змінюйте на картці</p>
 
         {list.length === 0 ? (
           <div className="bg-surface p-10 text-center flex flex-col items-center gap-4">
@@ -123,7 +138,7 @@ export default function CatalogClient() {
             <button onClick={reset} className="btn btn-primary">Скинути фільтри</button>
           </div>
         ) : (
-          <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
             {list.slice(0, shown).map((i, idx) => (
               <Reveal as="li" key={i.id} delay={(idx % 3) * 70}><WindowCard item={i} onQuick={(it, g, c) => setQuick({ it, g, c })} /></Reveal>
             ))}

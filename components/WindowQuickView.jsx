@@ -60,7 +60,7 @@ export default function WindowQuickView({ item, initialGlass = "g2", initialColo
           <div className="flex flex-wrap gap-2">
             {COLORS.map((c) => (
               <button key={c.id} type="button" onClick={() => setColor(c.id)} aria-pressed={color === c.id} className={`h-10 px-3 flex items-center gap-2 text-sm font-medium transition-all ${color === c.id ? "ring-2 ring-sel bg-accent/15 text-ink" : "bg-surface-2 text-text-2 hover:text-ink"}`}>
-                <span className="w-4 h-4" style={{ background: c.swatch }} />{c.label}
+                <span className="w-4 h-4 shadow-[inset_0_0_0_1px_rgba(0,0,0,.25)]" style={{ background: c.swatch }} />{c.label}
               </button>
             ))}
           </div>
@@ -80,7 +80,7 @@ export default function WindowQuickView({ item, initialGlass = "g2", initialColo
               <button type="button" className="w-10 h-11 grid place-items-center hover:bg-surface-2" onClick={() => setQty((q) => Math.min(99, q + 1))} aria-label="Більше"><Icon name="plus" size={16} /></button>
             </div>
           </div>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid gap-2">
             <button className="btn btn-primary" onClick={() => { add(cartItemFor(item, glass, color, hardware), qty); onDone?.(); }}><Icon name="bag" size={18} /> Додати в кошик</button>
             <Link className="btn btn-outline" href={`/calc/?profile=${item.profile}&config=${item.config}&w=${item.width}&h=${item.height}&glass=${glass}&color=${color}&hw=${hardware}`}><Icon name="calc" size={18} /> Змінити розмір</Link>
           </div>

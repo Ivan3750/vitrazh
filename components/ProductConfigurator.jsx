@@ -45,7 +45,7 @@ export default function ProductConfigurator({ product, onAdded }) {
     <div className="grid gap-8 md:grid-cols-[240px_1fr]">
       <div className="hidden md:block">
         <div className="relative aspect-square bg-soft">
-          {product.image ? <Image src={product.image} alt={product.title} fill sizes="220px" className="object-cover" /> : <ProductArt className="w-full h-full" />}
+          {product.image ? <Image src={product.image} alt={product.title} fill sizes="220px" className="object-cover" /> : <ProductArt depth={product.depth} color={choices.color} className="w-full h-full" />}
         </div>
         <p className="text-sm text-text-2 mt-4 leading-relaxed">{product.description}</p>
         {product.features && <ul className="mt-4 flex flex-col gap-2 text-sm">{product.features.map((f) => <li key={f} className="flex gap-2"><Icon name="check" size={16} className="text-accent-fg shrink-0 mt-0.5" />{f}</li>)}</ul>}
