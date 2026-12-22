@@ -1,17 +1,23 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { getProfile, itemPrice, specOf, PROFILE_TAGS } from "@/lib/catalog";
+import { getProfile, itemPrice, specOf } from "@/lib/catalog";
 import { COLORS, glassFor, hardwareFor, fitGlass, fitHardware, fmt } from "@/lib/pricing";
 import { useCart } from "./CartProvider";
 import { cartItemFor } from "./WindowCard";
 import WindowDiagram from "./WindowDiagram";
 import Icon from "./Icon";
 
-const Seg = ({ label, children }) => (
-  <fieldset className="flex flex-col gap-2"><legend className="small !text-text-3 mb-2">{label}</legend>{children}</fieldset>
-);
+// Крок вибору: підпис + варіанти. Один стиль вибраного варіанта для всіх кроків — чорне тло.
+function Step({ label, value, children }) {
+  return (
+    <div className="flex flex-col gap-3">
+      <p className="text-sm text-text-3">{label}{value && <span className="text-ink font-medium"> · {value}</span>}</p>
+      {children}
+    </div>
+  );
+}
+const opt = (on) => `h-11 px-4 text-sm font-medium text-left transition-colors ${on ? "bg-ink text-bg" : "bg-surface-2 text-ink hover:bg-soft"}`;
 
 export default function WindowQuickView({ item, initialGlass = "g2", initialColor = "white", onDone }) {
   const { add } = useCart();
@@ -20,71 +26,66 @@ export default function WindowQuickView({ item, initialGlass = "g2", initialColo
   const [hardware, setHardware] = useState(fitHardware(item.profile, "axor"));
   const [qty, setQty] = useState(1);
   const profile = getProfile(item.profile);
-  const tag = PROFILE_TAGS[item.profile];
   const price = itemPrice(item, glass, color, hardware);
-  const rows = [
-    ["Профільна система", profile.name],
-    ["Монтажна глибина", specOf(profile, "Монтажна глибина")],
-    ["Камер (рама / стулка)", specOf(profile, "Кількість камер")],
-    ["Теплопередача Uf", specOf(profile, "Коефіцієнт теплопередачі")],
-    ["Захист від злому", specOf(profile, "Захист від злому")],
-    ["Макс. склопакет", specOf(profile, "Максимальна товщина")],
+  const hw = hardwareFor(item.profile);
+  const specs = [
+    ["Профіль", specOf(profile, "Монтажна глибина")],
+    ["Камер", specOf(profile, "Кількість камер")],
+    ["Uf, Вт/м²K", specOf(profile, "Коефіцієнт теплопередачі")?.replace(" Вт/м²K", "").replace(" Вт/Км²", "")],
   ].filter((r) => r[1]);
 
   return (
-    <div className="grid gap-10 md:grid-cols-[1.15fr_1fr]">
-      <div className="flex flex-col gap-4">
-        <div className="relative grid place-items-center bg-[#efeee9] p-10 min-h-[360px]">
-          {tag && <span className="badge absolute left-4 top-4">{tag.tag}</span>}
-          <WindowDiagram cols={item.cols} width={item.width} height={item.height} color={color} dims maxW={item.cols.length > 2 ? 520 : 400} maxH={340} />
+    <div className="grid gap-10 md:grid-cols-[1.2fr_1fr]">
+      <div className="flex flex-col gap-6">
+        <p className="text-text-2 -mt-3">{profile.name} · {item.width}×{item.height} мм</p>
+        <div className="bg-[#f0efea] grid place-items-center px-6 py-8 md:px-8 md:py-12 text-text-2">
+          <WindowDiagram cols={item.cols} width={item.width} height={item.height} color={color} dims maxW={item.cols.length > 2 ? 480 : item.cols.length === 2 ? 380 : 280} maxH={280} />
         </div>
-        <dl className="divide-y divide-line text-sm">
-          {rows.map(([k, v]) => (
-            <div key={k} className="flex justify-between gap-4 px-4 py-2.5"><dt className="text-text-2">{k}</dt><dd className="font-semibold text-right">{v}</dd></div>
+        <dl className="grid grid-cols-3 gap-4">
+          {specs.map(([k, v]) => (
+            <div key={k}><dt className="text-xs text-text-3">{k}</dt><dd className="mt-1 font-medium text-ink">{v}</dd></div>
           ))}
         </dl>
       </div>
 
-      <div className="flex flex-col gap-6">
-        <p className="small">{item.configLabel} вікно {item.width}×{item.height} мм. {profile.tagline}</p>
-        <Seg label="Склопакет">
-          <div className="grid gap-px bg-line">
+      <div className="flex flex-col gap-7">
+        <Step label="Склопакет">
+          <div className="grid gap-2">
             {glassFor(item.profile).map((g) => (
-              <button key={g.id} type="button" onClick={() => setGlass(g.id)} aria-pressed={glass === g.id} className={`flex justify-between px-4 h-11 items-center text-sm font-medium text-left transition-colors ${glass === g.id ? "bg-ink text-bg" : "bg-surface-2 text-text-2 hover:text-ink"}`}>
-                {g.label}
-              </button>
+              <button key={g.id} type="button" onClick={() => setGlass(g.id)} aria-pressed={glass === g.id} className={opt(glass === g.id)}>{g.label}</button>
             ))}
           </div>
-        </Seg>
-        <Seg label="Колір профілю">
-          <div className="flex flex-wrap gap-2">
+        </Step>
+        <Step label="Колір" value={COLORS.find((c) => c.id === color)?.label}>
+          <div className="flex gap-3" role="radiogroup" aria-label="Колір">
             {COLORS.map((c) => (
-              <button key={c.id} type="button" onClick={() => setColor(c.id)} aria-pressed={color === c.id} className={`h-10 px-3 flex items-center gap-2 text-sm font-medium transition-all ${color === c.id ? "ring-2 ring-sel bg-surface-2 text-ink" : "bg-surface-2 text-text-2 hover:text-ink"}`}>
-                <span className="w-4 h-4 shadow-[inset_0_0_0_1px_rgba(0,0,0,.25)]" style={{ background: c.swatch }} />{c.label}
-              </button>
+              <button key={c.id} type="button" role="radio" aria-checked={color === c.id} aria-label={c.label} title={c.label} onClick={() => setColor(c.id)}
+                className={`w-10 h-10 shadow-[inset_0_0_0_1px_rgba(0,0,0,.18)] ${color === c.id ? "ring-2 ring-ink ring-offset-2 ring-offset-surface" : ""}`} style={{ background: c.swatch }} />
             ))}
           </div>
-        </Seg>
-        <Seg label="Фурнітура">
-          <select className="field" value={hardware} onChange={(e) => setHardware(e.target.value)} aria-label="Фурнітура">
-            {hardwareFor(item.profile).map((h) => <option key={h.id} value={h.id}>{h.label}</option>)}
-          </select>
-        </Seg>
+        </Step>
+        <Step label="Фурнітура">
+          <div className={`grid gap-2 ${hw.length > 1 ? "grid-cols-2" : ""}`}>
+            {hw.map((h) => (
+              <button key={h.id} type="button" onClick={() => setHardware(h.id)} aria-pressed={hardware === h.id} className={opt(hardware === h.id)}>{h.label}</button>
+            ))}
+          </div>
+        </Step>
 
-        <div className="mt-auto flex flex-col gap-4 border-t border-line pt-6">
+        <div className="mt-auto pt-6 border-t border-line flex flex-col gap-4">
           <div className="flex items-end justify-between gap-4">
-            <div><p className="small !text-text-3">Орієнтовна ціна</p><p className="text-3xl font-bold tracking-tight num">{fmt(price * qty)}</p></div>
-            <div className="flex items-center">
-              <button type="button" className="w-10 h-11 grid place-items-center hover:bg-surface-2" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Менше"><Icon name="minus" size={16} /></button>
-              <span className="w-8 text-center font-bold num">{qty}</span>
-              <button type="button" className="w-10 h-11 grid place-items-center hover:bg-surface-2" onClick={() => setQty((q) => Math.min(99, q + 1))} aria-label="Більше"><Icon name="plus" size={16} /></button>
+            <div>
+              <p className="text-sm text-text-3">Вартість{qty > 1 ? ` за ${qty} шт.` : ""}</p>
+              <p className="text-3xl font-semibold text-ink mt-1 whitespace-nowrap">{fmt(price * qty)}</p>
+            </div>
+            <div className="flex items-center bg-surface-2" aria-label="Кількість">
+              <button type="button" className="w-10 h-10 grid place-items-center" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Менше"><Icon name="minus" size={16} /></button>
+              <span className="w-8 text-center font-medium">{qty}</span>
+              <button type="button" className="w-10 h-10 grid place-items-center" onClick={() => setQty((q) => Math.min(99, q + 1))} aria-label="Більше"><Icon name="plus" size={16} /></button>
             </div>
           </div>
-          <div className="grid gap-2">
-            <button className="btn btn-primary" onClick={() => { add(cartItemFor(item, glass, color, hardware), qty); onDone?.(); }}><Icon name="bag" size={18} /> Додати в кошик</button>
-            <Link className="btn btn-outline" href={`/calc/?profile=${item.profile}&config=${item.config}&w=${item.width}&h=${item.height}&glass=${glass}&color=${color}&hw=${hardware}`}><Icon name="calc" size={18} /> Змінити розмір</Link>
-          </div>
-          <Link href={`/catalog/${item.profile}/`} className="small link-u self-start hover:!text-accent-fg">Докладніше про {profile.name} →</Link>
+          <button className="btn btn-primary btn-block" onClick={() => { add(cartItemFor(item, glass, color, hardware), qty); onDone?.(); }}>Додати в кошик</button>
+          <Link className="text-sm text-text-2 hover:text-ink underline underline-offset-4 self-center" href={`/calc/?profile=${item.profile}&config=${item.config}&w=${item.width}&h=${item.height}&glass=${glass}&color=${color}&hw=${hardware}`}>Потрібен інший розмір? Відкрити калькулятор</Link>
         </div>
       </div>
     </div>

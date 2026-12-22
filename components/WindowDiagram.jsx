@@ -21,7 +21,9 @@ export default function WindowDiagram({ cols = ["T"], width = 1000, height = 130
   let vw = 100;
   let vh = 100 / ratio;
   if (vh > 100) { vh = 100; vw = 100 * ratio; }
-  const pad = dims ? 10 : 3;
+  const pad = 3;
+  const padR = dims ? 24 : 3; // праворуч — підпис висоти
+  const padB = dims ? 13 : 3; // знизу — підпис ширини
   const frame = Math.max(4, Math.min(vw, vh) * 0.07);
   const n = cols.length;
   const innerW = vw - frame * 2;
@@ -53,7 +55,7 @@ export default function WindowDiagram({ cols = ["T"], width = 1000, height = 130
   );
 
   return (
-    <svg viewBox={`${-pad} ${-pad} ${vw + pad * 2} ${vh + pad * 2}`} className={className} style={{ maxWidth: maxW, maxHeight: maxH, width: "100%", height: "auto" }} role="img" aria-label={`Вікно ${width}×${height} мм`}>
+    <svg viewBox={`${-pad} ${-pad} ${vw + pad + padR} ${vh + pad + padB}`} className={className} style={{ maxWidth: maxW, maxHeight: maxH, width: "100%", height: "auto" }} role="img" aria-label={`Вікно ${width}×${height} мм`}>
       {f.grain && (
         <defs>
           <pattern id={`g${uid}`} width="14" height="3.2" patternUnits="userSpaceOnUse">
@@ -99,13 +101,13 @@ export default function WindowDiagram({ cols = ["T"], width = 1000, height = 130
         );
       })}
       {dims && (
-        <g fill="currentColor" fillOpacity=".65" stroke="currentColor" strokeOpacity=".45" strokeWidth=".35" fontSize="4.4" fontFamily="system-ui">
-          <line x1="0" y1={vh + 4.5} x2={vw} y2={vh + 4.5} />
-          <line x1="0" y1={vh + 2.9} x2="0" y2={vh + 6.1} /><line x1={vw} y1={vh + 2.9} x2={vw} y2={vh + 6.1} />
-          <text x={vw / 2} y={vh + 9.4} textAnchor="middle" stroke="none">{width}</text>
-          <line x1={vw + 4.5} y1="0" x2={vw + 4.5} y2={vh} />
-          <line x1={vw + 2.9} y1="0" x2={vw + 6.1} y2="0" /><line x1={vw + 2.9} y1={vh} x2={vw + 6.1} y2={vh} />
-          <text x={vw + 9} y={vh / 2} textAnchor="middle" stroke="none" transform={`rotate(-90 ${vw + 9} ${vh / 2})`}>{height}</text>
+        <g fill="currentColor" fillOpacity=".55" stroke="currentColor" strokeOpacity=".35" strokeWidth=".3" fontSize="3.6" fontFamily="system-ui">
+          <line x1="0" y1={vh + 5} x2={vw} y2={vh + 5} />
+          <line x1="0" y1={vh + 3.6} x2="0" y2={vh + 6.4} /><line x1={vw} y1={vh + 3.6} x2={vw} y2={vh + 6.4} />
+          <text x={vw / 2} y={vh + 10.5} textAnchor="middle" stroke="none">{width} мм</text>
+          <line x1={vw + 5} y1="0" x2={vw + 5} y2={vh} />
+          <line x1={vw + 3.6} y1="0" x2={vw + 6.4} y2="0" /><line x1={vw + 3.6} y1={vh} x2={vw + 6.4} y2={vh} />
+          <text x={vw + 7.5} y={vh / 2 + 1.2} textAnchor="start" stroke="none">{height} мм</text>
         </g>
       )}
     </svg>

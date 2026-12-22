@@ -44,13 +44,12 @@ export default function ProductConfigurator({ product, onAdded }) {
   return (
     <div className="grid gap-10 md:grid-cols-[minmax(0,380px)_1fr]">
       <div className="hidden md:block">
-        <div className="relative aspect-square bg-soft">
+        <div className="relative aspect-square bg-[#f0efea]">
           {product.image ? <Image src={product.image} alt={product.title} fill sizes="380px" className="object-cover" /> : <ProductArt depth={product.depth} color={choices.color} className="w-full h-full" />}
         </div>
         <p className="text-sm text-text-2 mt-4 leading-relaxed">{product.description}</p>
-        {product.features && <ul className="mt-4 flex flex-col gap-2 text-sm">{product.features.map((f) => <li key={f} className="flex gap-2"><Icon name="check" size={16} className="text-accent-fg shrink-0 mt-0.5" />{f}</li>)}</ul>}
       </div>
-      <div className="space-y-5">
+      <div className="flex flex-col gap-7">
         {pr.type === "area" && (
           <div className="grid grid-cols-2 gap-3">
             {num("Ширина", w, setW, pr.minW, pr.maxW)}
@@ -61,15 +60,15 @@ export default function ProductConfigurator({ product, onAdded }) {
 
         {(product.options ?? []).map((o) => (
           <fieldset key={o.id}>
-            <legend className="text-sm font-semibold text-ink mb-2">{o.label}: <span className="font-normal text-text-2">{label(o)}</span></legend>
+            <legend className="text-sm text-text-3 mb-3">{o.label} · <span className="text-ink font-medium">{label(o)}</span></legend>
             <div className="flex flex-wrap gap-2">
               {o.choices.map((c) => {
                 const active = choices[o.id] === c.id;
                 const visual = c.swatch || c.image;
                 return (
                   <button key={c.id} type="button" onClick={() => setChoices((s) => ({ ...s, [o.id]: c.id }))} aria-pressed={active} title={c.label}
-                    className={`transition-all ${active ? "ring-2 ring-sel" : "bg-surface-2 hover:ring-2 hover:ring-ink/30"} ${visual ? "p-1" : "px-3 py-2 text-sm font-medium"}`}>
-                    {c.swatch && <span className="block w-8 h-8" style={{ background: c.swatch }} />}
+                    className={`transition-all ${visual ? (active ? "p-1 ring-2 ring-ink" : "p-1 hover:ring-1 hover:ring-ink/30") : `h-11 px-4 text-sm font-medium ${active ? "bg-ink text-bg" : "bg-surface-2 text-ink hover:bg-soft"}`}`}>
+                    {c.swatch && <span className="block w-8 h-8 shadow-[inset_0_0_0_1px_rgba(0,0,0,.18)]" style={{ background: c.swatch }} />}
                     {c.image && <Image src={c.image} alt={c.label} width={36} height={36} className="block w-9 h-9 object-cover" />}
                     {!visual && c.label}
                   </button>
@@ -86,19 +85,19 @@ export default function ProductConfigurator({ product, onAdded }) {
           </label>
         ))}
 
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
+        <div className="flex flex-col gap-4 border-t border-line pt-6">
+          <div className="flex items-end justify-between gap-4">
           <div>
-            <p className="text-xs text-text-2">Ціна за 1 шт.</p>
-            <p className="text-3xl font-bold text-ink">{fmt(calc.unit)}</p>
+            <p className="text-sm text-text-3">Вартість{qty > 1 ? ` за ${qty} шт.` : ""}</p>
+            <p className="text-3xl font-semibold text-ink mt-1 whitespace-nowrap">{fmt(calc.unit * qty)}</p>
           </div>
-          <div className="flex items-center gap-3">
-            <div className="flex items-center bg-surface-2">
+            <div className="flex items-center bg-surface-2" aria-label="Кількість">
               <button type="button" className="w-10 h-11 grid place-items-center hover:bg-soft" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Менше"><Icon name="minus" size={16} /></button>
-              <span className="w-8 text-center font-bold">{qty}</span>
+              <span className="w-8 text-center font-medium">{qty}</span>
               <button type="button" className="w-10 h-11 grid place-items-center hover:bg-soft" onClick={() => setQty((q) => Math.min(99, q + 1))} aria-label="Більше"><Icon name="plus" size={16} /></button>
             </div>
-            <button type="button" className="btn btn-primary" onClick={addToCart}><Icon name="bag" size={18} /> В кошик</button>
           </div>
+          <button type="button" className="btn btn-primary btn-block" onClick={addToCart}>Додати в кошик</button>
         </div>
       </div>
     </div>

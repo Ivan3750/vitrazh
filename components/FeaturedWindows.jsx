@@ -26,7 +26,7 @@ export default function FeaturedWindows() {
           <Reveal as="li" key={i.id} delay={idx * 80}><WindowCard item={i} onQuick={(it, g, c) => setQuick({ it, g, c })} /></Reveal>
         ))}
       </ul>
-      <Modal open={!!quick} onClose={() => setQuick(null)} title={quick ? `${quick.it.profileName} · ${quick.it.configLabel} ${quick.it.width}×${quick.it.height}` : ""} wide>
+      <Modal open={!!quick} onClose={() => setQuick(null)} title={quick ? `${quick.it.configLabel} вікно` : ""} wide>
         {quick && <WindowQuickView key={quick.it.id} item={quick.it} initialGlass={quick.g} initialColor={quick.c} onDone={() => setQuick(null)} />}
       </Modal>
     </>

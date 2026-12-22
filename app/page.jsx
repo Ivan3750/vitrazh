@@ -108,7 +108,7 @@ export default function HomePage() {
       {/* ПОПУЛЯРНІ ВІКНА */}
       <section className="section section-soft">
         <div className="container-x">
-          <SectionHead eyebrow="Хіти" title="Популярні вікна" lead="Оберіть колір і склопакет прямо на картці — ціна оновиться одразу." action={<Link href="/catalog/" className="btn btn-outline">Весь каталог <Icon name="arrow" size={18} /></Link>} />
+          <SectionHead eyebrow="Хіти" title="Популярні вікна" lead="Найчастіше замовляють. Натисніть, щоб обрати склопакет, колір і фурнітуру." action={<Link href="/catalog/" className="btn btn-outline">Весь каталог <Icon name="arrow" size={18} /></Link>} />
           <FeaturedWindows />
         </div>
       </section>

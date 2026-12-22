@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { buildCatalog, PVC_PROFILES, CONFIGS, PROFILE_TAGS, itemPrice } from "@/lib/catalog";
+import { buildCatalog, PVC_PROFILES, CONFIGS, PROFILE_TAGS, basePrice } from "@/lib/catalog";
 import WindowCard from "./WindowCard";
 import WindowQuickView from "./WindowQuickView";
 import Modal from "./Modal";
@@ -32,12 +32,11 @@ function Group({ title, children }) {
   );
 }
 
-function Check({ label, sub, checked, onChange, count, type = "checkbox", name }) {
+function Check({ label, sub, checked, onChange, type = "checkbox", name }) {
   return (
     <label className="flex items-center gap-3 text-[.9375rem] cursor-pointer min-h-10 text-text-2 hover:text-ink transition-colors">
       <input type={type} name={name} checked={checked} onChange={onChange} className="w-5 h-5 accent-[#0a0a0a] shrink-0" />
       <span className="flex-1 leading-tight"><span className={checked ? "text-ink font-semibold" : ""}>{label}</span>{sub && <span className="block text-xs text-text-3 mt-0.5">{sub}</span>}</span>
-      {count != null && <span className="text-xs text-text-3 num">{count}</span>}
     </label>
   );
 }
@@ -68,19 +67,18 @@ export default function CatalogClient() {
     const r = ALL.filter((i) =>
       (!profiles.size || profiles.has(i.profile)) &&
       (!cfgs.size || cfgs.has(i.config)) &&
-      inRange(itemPrice(i, "g2", "white"), PRICE_RANGES.find((r) => r.id === range)) &&
+      inRange(basePrice(i), PRICE_RANGES.find((r) => r.id === range)) &&
       (!sizes.size || sizes.has(`${i.width}×${i.height}`)) &&
       (!t || `${i.profileName} ${i.configLabel} ${i.width}x${i.height} ${i.width}×${i.height} ${PROFILE_TAGS[i.profile]?.tag ?? ""}`.toLowerCase().includes(t))
     );
     return [...r].sort((a, b) => {
-      const pa = itemPrice(a, "g2", "white"), pb = itemPrice(b, "g2", "white");
+      const pa = basePrice(a), pb = basePrice(b);
       return sort === "price-asc" ? pa - pb : sort === "price-desc" ? pb - pa : a.profileName.localeCompare(b.profileName) || pa - pb;
     });
   }, [q, profiles, cfgs, range, sizes, sort]);
 
   const reset = () => { setQ(""); setProfiles(new Set()); setCfgs(new Set()); setRange("all"); setSizes(new Set()); setShown(PAGE); };
   const upd = (fn) => (v) => { fn((s) => toggle(s, v)); setShown(PAGE); };
-  const countBy = (key, val) => ALL.filter((i) => i[key] === val).length;
   const active = profiles.size + cfgs.size + sizes.size + (range !== "all" ? 1 : 0);
   // Вибрані фільтри — плашками з хрестиком, щоб було видно, що саме застосовано
   const chips = [
@@ -94,13 +92,12 @@ export default function CatalogClient() {
     <div className="flex flex-col gap-5">
       <Group title="Профільна система">
         {PVC_PROFILES.filter((p) => ALL.some((i) => i.profile === p.slug)).map((p) => (
-          <Check key={p.slug} label={p.name} sub={PROFILE_TAGS[p.slug]?.tag} checked={profiles.has(p.slug)} onChange={() => upd(setProfiles)(p.slug)} count={countBy("profile", p.slug)} />
+          <Check key={p.slug} label={p.name} checked={profiles.has(p.slug)} onChange={() => upd(setProfiles)(p.slug)} />
         ))}
       </Group>
-      <Group title="Ціна (білий, 2 камери)">
+      <Group title="Ціна">
         {PRICE_RANGES.map((r) => (
-          <Check key={r.id} type="radio" name="price" label={r.label} checked={range === r.id} onChange={() => { setRange(r.id); setShown(PAGE); }}
-            count={r.id === "all" ? null : ALL.filter((i) => inRange(itemPrice(i, "g2", "white"), r)).length} />
+          <Check key={r.id} type="radio" name="price" label={r.label} checked={range === r.id} onChange={() => { setRange(r.id); setShown(PAGE); }} />
         ))}
       </Group>
       <Group title="Розмір, мм (ширина × висота)">
@@ -164,7 +161,7 @@ export default function CatalogClient() {
             <button type="button" onClick={reset} className="h-9 px-2 text-sm font-semibold text-text-2 hover:text-ink underline underline-offset-4">Скинути все</button>
           </div>
         )}
-        <p className="small mb-6">Знайдено <b className="text-ink">{list.length}</b> {list.length % 10 === 1 && list.length % 100 !== 11 ? "вікно" : [2, 3, 4].includes(list.length % 10) && ![12, 13, 14].includes(list.length % 100) ? "вікна" : "вікон"} · натисніть на картку, щоб побачити деталі та змінити параметри</p>
+        <p className="small mb-6">Знайдено <b className="text-ink">{list.length}</b> {list.length % 10 === 1 && list.length % 100 !== 11 ? "вікно" : [2, 3, 4].includes(list.length % 10) && ![12, 13, 14].includes(list.length % 100) ? "вікна" : "вікон"} </p>
 
         {list.length === 0 ? (
           <div className="bg-surface p-10 text-center flex flex-col items-center gap-4">
@@ -198,7 +195,7 @@ export default function CatalogClient() {
         </div>
       )}
 
-      <Modal open={!!quick} onClose={() => setQuick(null)} title={quick ? `${quick.it.profileName} · ${quick.it.configLabel} ${quick.it.width}×${quick.it.height}` : ""} wide>
+      <Modal open={!!quick} onClose={() => setQuick(null)} title={quick ? `${quick.it.configLabel} вікно` : ""} wide>
         {quick && <WindowQuickView key={quick.it.id} item={quick.it} initialGlass={quick.g} initialColor={quick.c} onDone={() => setQuick(null)} />}
       </Modal>
     </div>
