@@ -50,7 +50,7 @@ export default function WindowQuickView({ item, initialGlass = "g2", initialColo
         <Seg label="Склопакет">
           <div className="grid gap-px bg-line">
             {glassFor(item.profile).map((g) => (
-              <button key={g.id} type="button" onClick={() => setGlass(g.id)} aria-pressed={glass === g.id} className={`flex justify-between px-4 h-11 items-center text-sm font-medium text-left transition-colors ${glass === g.id ? "bg-accent text-on-accent" : "bg-surface text-text-2 hover:text-ink"}`}>
+              <button key={g.id} type="button" onClick={() => setGlass(g.id)} aria-pressed={glass === g.id} className={`flex justify-between px-4 h-11 items-center text-sm font-medium text-left transition-colors ${glass === g.id ? "bg-ink text-bg" : "bg-surface-2 text-text-2 hover:text-ink"}`}>
                 {g.label}
               </button>
             ))}

@@ -20,7 +20,7 @@ function Drop({ label, href, children, wide }) {
         {label} <Icon name="down" size={15} className="transition-transform duration-300 group-hover:rotate-180" />
       </Link>
       <div className={`absolute top-full pt-3 ${wide ? "left-0" : "left-1/2 -translate-x-1/2"} opacity-0 invisible translate-y-2 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 focus-within:opacity-100 focus-within:visible focus-within:translate-y-0 transition-all duration-200 ${wide ? "w-[min(640px,calc(100vw-48px))]" : "w-[300px]"}`}>
-        <div className="bg-surface border border-line-2 shadow-[0_32px_64px_-16px_rgba(0,0,0,.9)] p-2">{children}</div>
+        <div className="bg-surface border border-line-2 p-2">{children}</div>
       </div>
     </div>
   );
@@ -28,14 +28,6 @@ function Drop({ label, href, children, wide }) {
 
 export default function Header() {
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 12);
-    on();
-    window.addEventListener("scroll", on, { passive: true });
-    return () => window.removeEventListener("scroll", on);
-  }, []);
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
     return () => { document.body.style.overflow = ""; };
@@ -44,7 +36,7 @@ export default function Header() {
   const links = NAV.filter((n) => n.href !== "/catalog/");
 
   return (
-    <header className={`theme-dark sticky top-0 z-(--z-header) border-b border-line transition-shadow duration-300 bg-deep ${scrolled ? "shadow-[0_8px_32px_-8px_rgba(0,0,0,.6)]" : ""}`}>
+    <header className={`theme-dark sticky top-0 z-(--z-header) border-b border-line bg-deep`}>
       <div className="container-x flex items-center justify-between h-[68px] md:h-[76px] gap-4">
         <Link href="/" aria-label="ВІТРАЖ — на головну" className="shrink-0">
           <img src="/logo.svg" alt="ВІТРАЖ" width={1920} height={586} className="h-9 md:h-10 w-auto" />

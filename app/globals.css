@@ -25,7 +25,7 @@
   --color-text-2: rgba(10,10,10,.66);
   --color-text-3: rgba(10,10,10,.6);   /* ≥ 4.5:1 на світлому тлі */
   --color-accent: #d8f422;      /* лайм зі старого сайту — тло кнопок і міток */
-  --color-accent-fg: #566800;   /* той самий лайм, але як колір тексту на світлому */
+  --color-accent-fg: #0a0a0a;   /* на світлому тлі акцентний текст — чорний (оливковий не пасував) */
   --color-sel: #0a0a0a;         /* колір виділення вибраних варіантів */
   --color-accent-hover: #e6ff3a;
   --color-on-accent: #0a0a0a;
@@ -114,11 +114,7 @@
     border: 1px solid transparent; cursor: pointer; touch-action: manipulation;
     transition: background-color .25s, color .25s, border-color .25s, box-shadow .25s, transform .25s;
   }
-  .btn::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 45%; z-index: -1; background: rgba(255,255,255,.28); transform: translateX(-130%) skewX(-18deg); transition: transform .6s; }
-  .btn:hover::after { transform: translateX(260%) skewX(-18deg); }
   .btn svg { transition: transform .25s; flex-shrink: 0; }
-  .btn:hover svg:last-child { transform: translateX(4px); }
-  .btn:active { transform: scale(.97); }
   .btn-sm { height: 40px; padding-inline: 16px; font-size: .8125rem; }
   .btn-block { width: 100%; }
   .btn-icon { width: 40px; padding: 0; }
@@ -141,9 +137,6 @@
 
   /* Картка */
   .card { position: relative; background: var(--color-surface); transition: background-color .25s, transform .35s cubic-bezier(.2,.7,.2,1); }
-  @media (hover: hover) and (pointer: fine) {
-    .card:hover { transform: translateY(-3px); }
-  }
 
   .chip { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding-inline: 12px; font-size: .9375rem; font-weight: 600; background: var(--color-surface-2); color: var(--color-ink); }
   .badge { display: inline-flex; align-items: center; height: 28px; padding-inline: 10px; font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; background: var(--color-accent); color: var(--color-on-accent); }
@@ -174,39 +167,34 @@
 
 .anim-rise { animation: rise .9s cubic-bezier(.2,.7,.2,1) both; }
 .anim-float { animation: floaty 6s ease-in-out infinite; }
-.anim-kenburns { animation: kenburns 24s ease-in-out infinite alternate; }
+.anim-kenburns { }
 .anim-bump { animation: bump .4s ease; }
 .anim-slide { animation: slideIn .35s ease both; }
 .anim-fade { animation: fadeIn .25s ease both; }
-.anim-pop { animation: pop .35s cubic-bezier(.2,.7,.2,1) both; }
+.anim-pop { animation: fadeIn .2s ease both; }
 .scroll-track { animation: scroll-x 45s linear infinite; width: max-content; }
 .scroll-track-fast { animation: scroll-x 34s linear infinite; width: max-content; }
 .scroll-row:hover .scroll-track, .scroll-row:hover .scroll-track-fast { animation-play-state: paused; }
 
 /* Маска-підйом слів у заголовках */
 .line-mask { display: block; overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; }
-.line-mask > span { display: block; animation: maskUp 1s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d, 0ms); }
+.line-mask > span { display: block; }
 
 /* Поява при прокрутці (тільки коли JS підтвердив роботу) */
-.js .reveal { opacity: 0; transform: translateY(32px); transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0ms); will-change: opacity, transform; }
+.js .reveal { opacity: 0; transform: translateY(12px); transition: opacity .5s ease, transform .5s ease; transition-delay: var(--d, 0ms); will-change: opacity, transform; }
 .js .reveal.in { will-change: auto; }
-.js .reveal-left { transform: translateX(-40px); }
-.js .reveal-right { transform: translateX(40px); }
-.js .reveal-scale { transform: scale(.94); }
+.js .reveal-left, .js .reveal-right, .js .reveal-scale { transform: translateY(12px); }
 /* Нижче 1280 px немає запасу по краях: боковий зсув розширив би документ, тож лишаємо тільки вертикальний */
 @media (max-width: 1279px) { .js .reveal-left, .js .reveal-right { transform: translateY(24px); } }
 .js .reveal.in { opacity: 1; transform: none; }
 .js .grow-x { transform: scaleX(0); transform-origin: left; transition: transform 1.2s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0ms); }
 .js .grow-x.in { transform: scaleX(1); }
 
-/* Прогрес-бар: Effects виставляє transform напряму (без перерахунку стилів усього документа) */
-.progress-bar { transform: scaleX(0); transform-origin: left; }
 
 .zoom-img { overflow: hidden; }
 .zoom-img img { transition: transform .9s cubic-bezier(.2,.7,.2,1); }
-.zoom-img:hover img, .group:hover .zoom-img img { transform: scale(1.06); }
+.zoom-img:hover img, .group:hover .zoom-img img { transform: scale(1.03); }
 
-[data-tilt] { transition: transform .25s ease-out; }
 
 /* Акордеон */
 details.acc > summary { list-style: none; cursor: pointer; }
@@ -222,7 +210,6 @@ details.acc[open] .acc-body { animation: slideIn .3s ease both; }
   .js .reveal, .js .grow-x { opacity: 1; transform: none; }
   .line-mask > span { transform: none; }
 }
-@media (hover: none) { [data-tilt] { transform: none !important; } }
 
 @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
@@ -232,7 +219,7 @@ details.acc[open] .acc-body { animation: slideIn .3s ease both; }
 
 /* Виділення слова лаймовим маркером, що «проявляється» зліва направо */
 @keyframes hl { to { background-size: 100% 100%; } }
-.hl { display: inline-block; padding: 0 .12em; color: #0a0a0a; background: linear-gradient(var(--color-accent), var(--color-accent)) left center / 0% 100% no-repeat; animation: hl .9s .55s cubic-bezier(.2,.7,.2,1) forwards; }
+.hl { display: inline-block; line-height: .9; padding: .04em .08em 0; background: var(--color-accent); color: #0a0a0a; }
 @media (prefers-reduced-motion: reduce) { .hl { background-size: 100% 100%; } }
 
 .no-scrollbar { scrollbar-width: none; }

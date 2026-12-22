@@ -2,7 +2,6 @@ import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import CartProvider from "@/components/CartProvider";
-import Effects from "@/components/Effects";
 import MobileBar from "@/components/MobileBar";
 import { SITE } from "@/lib/site";
 
@@ -27,7 +26,6 @@ export default function RootLayout({ children }) {
       </head>
       <body>
         <CartProvider>
-          <Effects />
           <Header />
           <main>{children}</main>
           <Footer />
