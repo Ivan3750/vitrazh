@@ -20,8 +20,8 @@ const PAYMENT = [
 function Radio({ name, value, current, onChange, label, hint }) {
   const active = current === value;
   return (
-    <label className={`flex items-start gap-3 p-3 cursor-pointer transition-all ${active ? "ring-2 ring-sel bg-accent/15" : "bg-surface-2 hover:bg-soft"}`}>
-      <input type="radio" name={name} value={value} checked={active} onChange={() => onChange(value)} className="mt-1 accent-accent" />
+    <label className={`flex items-start gap-3 p-3 cursor-pointer transition-all ${active ? "ring-2 ring-sel bg-surface-2" : "bg-surface-2 hover:bg-soft"}`}>
+      <input type="radio" name={name} value={value} checked={active} onChange={() => onChange(value)} className="mt-1 accent-[#0a0a0a]" />
       <span className="text-sm"><span className="font-semibold text-ink">{label}</span>{hint && <span className="block text-text-2 text-xs mt-0.5">{hint}</span>}</span>
     </label>
   );
@@ -110,7 +110,7 @@ export default function CheckoutForm() {
           {delivery === "pickup" && (<><input type="hidden" name="city" value="Київ" /><input type="hidden" name="address" value="Самовивіз" /></>)}
           {hasWindows && (
             <label className="mt-4 flex items-center gap-3 text-sm cursor-pointer">
-              <input type="checkbox" checked={measure} onChange={(e) => setMeasure(e.target.checked)} className="w-4 h-4 accent-accent" />
+              <input type="checkbox" checked={measure} onChange={(e) => setMeasure(e.target.checked)} className="w-4 h-4 accent-[#0a0a0a]" />
               Потрібен безкоштовний виїзд замірника
             </label>
           )}

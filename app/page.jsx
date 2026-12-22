@@ -44,11 +44,11 @@ export default function HomePage() {
       <section className="relative overflow-hidden">
         <div className="container-x grid gap-10 lg:grid-cols-2 items-center py-12 md:py-20">
           <div className="flex flex-col gap-7">
-            <span className="badge self-start">Офіційний партнер заводу</span>
+            <span className="badge badge-accent self-start">Офіційний партнер заводу</span>
             <h1 className="display">Вікна, які <span className="hl">змінюють</span> ваш дім</h1>
             <p className="lead max-w-md">Каталог із цінами, калькулятор і замовлення онлайн. Безкоштовний замір, доставка та монтаж у Києві та області.</p>
             <div className="flex flex-wrap gap-3">
-              <Link href="/catalog/" className="btn btn-primary">Купити вікна <Icon name="arrow" size={16} /></Link>
+              <Link href="/catalog/" className="btn btn-accent">Купити вікна <Icon name="arrow" size={16} /></Link>
               <Link href="/calc/" className="btn btn-outline">Калькулятор</Link>
             </div>
           </div>
@@ -154,7 +154,7 @@ export default function HomePage() {
                   ))}
                 </dl>
               </div>
-              <div className="flex items-center justify-between px-6 py-5 bg-accent text-on-accent"><span className="text-sm font-semibold">Орієнтовна вартість</span><span className="text-2xl font-bold num">17 800 грн</span></div>
+              <div className="flex items-center justify-between px-6 py-5 bg-surface-2"><span className="text-sm font-semibold">Орієнтовна вартість</span><span className="text-2xl font-bold num">17 800 грн</span></div>
             </div>
           </Reveal>
         </div>

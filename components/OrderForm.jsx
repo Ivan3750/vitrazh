@@ -40,7 +40,7 @@ export default function OrderForm({ payload = {}, subject = "Заявка з с�
 
   if (state.status === "ok") {
     return (
-      <div role="status" className="bg-accent/15 p-6 text-center">
+      <div role="status" className="bg-surface-2 p-6 text-center">
         <p className="text-lg font-semibold text-ok">Дякуємо! Заявку отримано.</p>
         <p className="text-text-2 mt-1">Менеджер зателефонує вам найближчим часом.</p>
       </div>

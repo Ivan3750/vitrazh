@@ -105,7 +105,7 @@ export default function WindowDiagram({ cols = ["T"], width = 1000, height = 130
           <text x={vw / 2} y={vh + 9.4} textAnchor="middle" stroke="none">{width}</text>
           <line x1={vw + 4.5} y1="0" x2={vw + 4.5} y2={vh} />
           <line x1={vw + 2.9} y1="0" x2={vw + 6.1} y2="0" /><line x1={vw + 2.9} y1={vh} x2={vw + 6.1} y2={vh} />
-          <text x={vw + 9} y={vh / 2} textAnchor="middle" stroke="none" transform={`rotate(90 ${vw + 9} ${vh / 2})`}>{height}</text>
+          <text x={vw + 9} y={vh / 2} textAnchor="middle" stroke="none" transform={`rotate(-90 ${vw + 9} ${vh / 2})`}>{height}</text>
         </g>
       )}
     </svg>

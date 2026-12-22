@@ -68,7 +68,7 @@ export default function Header() {
         <div className="flex items-center gap-2">
           <a href={SITE.phoneHref} className="hidden xl:flex items-center gap-2 text-[15px] font-semibold mr-2 hover:text-accent-fg transition-colors"><span className="relative w-2 h-2"><span className="absolute inset-0 bg-accent" /><span className="absolute inset-0 bg-accent" style={{ animation: "pulse-ring 2s infinite" }} /></span>{SITE.phone}</a>
           <CartButton />
-          <Link href="/calc/" className="btn btn-primary btn-sm hidden md:inline-flex">Розрахувати</Link>
+          <Link href="/calc/" className="btn btn-accent btn-sm hidden md:inline-flex">Розрахувати</Link>
           <button className="lg:hidden btn btn-outline btn-sm btn-icon" onClick={() => setOpen(!open)} aria-label={open ? "Закрити меню" : "Відкрити меню"} aria-expanded={open}>
             <Icon name={open ? "x" : "menu"} size={20} />
           </button>
@@ -87,7 +87,7 @@ export default function Header() {
               {[...links, ...INFO].map((n) => <Link key={n.href} href={n.href} onClick={() => setOpen(false)} className="py-3 text-lg text-text-2 border-b border-line">{n.label}</Link>)}
             </div>
             <div className="flex flex-col gap-3 pb-8">
-              <a href={SITE.phoneHref} className="btn btn-primary btn-block"><Icon name="phone" size={18} /> {SITE.phone}</a>
+              <a href={SITE.phoneHref} className="btn btn-accent btn-block"><Icon name="phone" size={18} /> {SITE.phone}</a>
               <Link href="/calc/" onClick={() => setOpen(false)} className="btn btn-outline btn-block">Розрахувати вартість</Link>
             </div>
           </nav>

@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { buildCatalog, PVC_PROFILES, CONFIGS, PROFILE_TAGS, itemPrice } from "@/lib/catalog";
-import { fmt } from "@/lib/pricing";
 import WindowCard from "./WindowCard";
 import WindowQuickView from "./WindowQuickView";
 import Modal from "./Modal";
@@ -11,9 +10,16 @@ import ShopTabs from "./ShopTabs";
 import WindowDiagram from "./WindowDiagram";
 
 const ALL = buildCatalog();
-const PRICES = ALL.map((i) => itemPrice(i, "g2", "white"));
-const PRICE_MAX = Math.ceil(Math.max(...PRICES) / 1000) * 1000;
 const PAGE = 12;
+const PRICE_RANGES = [
+  { id: "all", label: "Будь-яка" },
+  { id: "5", label: "до 5 000 грн", max: 5000 },
+  { id: "10", label: "5 000 – 10 000 грн", min: 5000, max: 10000 },
+  { id: "15", label: "10 000 – 15 000 грн", min: 10000, max: 15000 },
+  { id: "20", label: "понад 15 000 грн", min: 15000 },
+];
+const inRange = (price, r) => price >= (r.min ?? 0) && price < (r.max ?? Infinity);
+const SIZES = [...new Set(ALL.map((i) => `${i.width}×${i.height}`))].sort((a, b) => parseInt(a) - parseInt(b) || a.localeCompare(b));
 
 const toggle = (set, v) => { const n = new Set(set); n.has(v) ? n.delete(v) : n.add(v); return n; };
 
@@ -26,10 +32,10 @@ function Group({ title, children }) {
   );
 }
 
-function Check({ label, sub, checked, onChange, count }) {
+function Check({ label, sub, checked, onChange, count, type = "checkbox", name }) {
   return (
     <label className="flex items-center gap-3 text-[.9375rem] cursor-pointer min-h-10 text-text-2 hover:text-ink transition-colors">
-      <input type="checkbox" checked={checked} onChange={onChange} className="w-5 h-5 accent-[#0a0a0a] shrink-0" />
+      <input type={type} name={name} checked={checked} onChange={onChange} className="w-5 h-5 accent-[#0a0a0a] shrink-0" />
       <span className="flex-1 leading-tight"><span className={checked ? "text-ink font-semibold" : ""}>{label}</span>{sub && <span className="block text-xs text-text-3 mt-0.5">{sub}</span>}</span>
       {count != null && <span className="text-xs text-text-3 num">{count}</span>}
     </label>
@@ -40,7 +46,8 @@ export default function CatalogClient() {
   const [q, setQ] = useState("");
   const [profiles, setProfiles] = useState(new Set());
   const [cfgs, setCfgs] = useState(new Set());
-  const [maxPrice, setMaxPrice] = useState(PRICE_MAX);
+  const [range, setRange] = useState("all");
+  const [sizes, setSizes] = useState(new Set());
   const [sort, setSort] = useState("price-asc");
   const [shown, setShown] = useState(PAGE);
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -61,19 +68,27 @@ export default function CatalogClient() {
     const r = ALL.filter((i) =>
       (!profiles.size || profiles.has(i.profile)) &&
       (!cfgs.size || cfgs.has(i.config)) &&
-      itemPrice(i, "g2", "white") <= maxPrice &&
+      inRange(itemPrice(i, "g2", "white"), PRICE_RANGES.find((r) => r.id === range)) &&
+      (!sizes.size || sizes.has(`${i.width}×${i.height}`)) &&
       (!t || `${i.profileName} ${i.configLabel} ${i.width}x${i.height} ${i.width}×${i.height} ${PROFILE_TAGS[i.profile]?.tag ?? ""}`.toLowerCase().includes(t))
     );
     return [...r].sort((a, b) => {
       const pa = itemPrice(a, "g2", "white"), pb = itemPrice(b, "g2", "white");
       return sort === "price-asc" ? pa - pb : sort === "price-desc" ? pb - pa : a.profileName.localeCompare(b.profileName) || pa - pb;
     });
-  }, [q, profiles, cfgs, maxPrice, sort]);
+  }, [q, profiles, cfgs, range, sizes, sort]);
 
-  const reset = () => { setQ(""); setProfiles(new Set()); setCfgs(new Set()); setMaxPrice(PRICE_MAX); setShown(PAGE); };
+  const reset = () => { setQ(""); setProfiles(new Set()); setCfgs(new Set()); setRange("all"); setSizes(new Set()); setShown(PAGE); };
   const upd = (fn) => (v) => { fn((s) => toggle(s, v)); setShown(PAGE); };
   const countBy = (key, val) => ALL.filter((i) => i[key] === val).length;
-  const active = profiles.size + cfgs.size + (maxPrice < PRICE_MAX ? 1 : 0);
+  const active = profiles.size + cfgs.size + sizes.size + (range !== "all" ? 1 : 0);
+  // Вибрані фільтри — плашками з хрестиком, щоб було видно, що саме застосовано
+  const chips = [
+    ...[...cfgs].map((id) => ({ key: "c" + id, label: CONFIGS.find((c) => c.id === id)?.label, off: () => upd(setCfgs)(id) })),
+    ...[...profiles].map((id) => ({ key: "p" + id, label: PVC_PROFILES.find((p) => p.slug === id)?.name, off: () => upd(setProfiles)(id) })),
+    ...[...sizes].map((id) => ({ key: "s" + id, label: `${id} мм`, off: () => upd(setSizes)(id) })),
+    ...(range !== "all" ? [{ key: "r", label: PRICE_RANGES.find((r) => r.id === range)?.label, off: () => setRange("all") }] : []),
+  ];
 
   const filters = (
     <div className="flex flex-col gap-5">
@@ -82,10 +97,20 @@ export default function CatalogClient() {
           <Check key={p.slug} label={p.name} sub={PROFILE_TAGS[p.slug]?.tag} checked={profiles.has(p.slug)} onChange={() => upd(setProfiles)(p.slug)} count={countBy("profile", p.slug)} />
         ))}
       </Group>
-      <div>
-        <p className="text-sm font-bold text-ink mb-4">Ціна до: <span className="num text-lg font-medium ml-1">{fmt(maxPrice)}</span></p>
-        <input type="range" min={3000} max={PRICE_MAX} step={500} value={maxPrice} onChange={(e) => { setMaxPrice(+e.target.value); setShown(PAGE); }} className="w-full accent-accent" aria-label="Максимальна ціна" />
-      </div>
+      <Group title="Ціна (білий, 2 камери)">
+        {PRICE_RANGES.map((r) => (
+          <Check key={r.id} type="radio" name="price" label={r.label} checked={range === r.id} onChange={() => { setRange(r.id); setShown(PAGE); }}
+            count={r.id === "all" ? null : ALL.filter((i) => inRange(itemPrice(i, "g2", "white"), r)).length} />
+        ))}
+      </Group>
+      <Group title="Розмір, мм (ширина × висота)">
+        <div className="flex flex-wrap gap-2">
+          {SIZES.map((z) => (
+            <button key={z} type="button" onClick={() => upd(setSizes)(z)} aria-pressed={sizes.has(z)}
+              className={`h-9 px-3 text-sm font-medium transition-colors ${sizes.has(z) ? "bg-ink text-bg" : "bg-surface-2 text-text-2 hover:text-ink"}`}>{z}</button>
+          ))}
+        </div>
+      </Group>
       <button onClick={reset} className="btn btn-outline btn-sm btn-block">Скинути фільтри</button>
     </div>
   );
@@ -97,6 +122,7 @@ export default function CatalogClient() {
 
       <div className="min-w-0">
         {/* Швидкий вибір типу вікна */}
+        <p className="text-sm font-bold text-ink mb-3">Тип вікна <span className="font-normal text-text-3">— можна вибрати кілька</span></p>
         <div className="-mx-5 px-5 md:mx-0 md:px-0 mb-6 overflow-x-auto no-scrollbar">
           <div className="flex md:grid md:grid-cols-7 gap-2 min-w-max md:min-w-0" role="group" aria-label="Тип вікна">
             <button type="button" onClick={() => { setCfgs(new Set()); setShown(PAGE); }} aria-pressed={!cfgs.size}
@@ -107,7 +133,7 @@ export default function CatalogClient() {
               const on = cfgs.has(c.id);
               return (
                 <button key={c.id} type="button" onClick={() => upd(setCfgs)(c.id)} aria-pressed={on}
-                  className={`w-28 md:w-auto flex flex-col items-center justify-between gap-2 p-3 min-h-28 text-xs font-semibold leading-tight text-center transition-all ${on ? "bg-accent/25 ring-2 ring-sel text-ink" : "bg-surface text-text-2 hover:text-ink"}`}>
+                  className={`w-28 md:w-auto flex flex-col items-center justify-between gap-2 p-3 min-h-28 text-xs font-semibold leading-tight text-center transition-all ${on ? "bg-surface ring-2 ring-inset ring-sel text-ink" : "bg-surface text-text-2 hover:text-ink hover:bg-surface-2"}`}>
                   <WindowDiagram cols={c.cols} width={c.cols.length * 520} height={1200} maxW={c.cols.length * 30} maxH={64} />
                   {c.short ?? c.label}
                 </button>
@@ -125,12 +151,20 @@ export default function CatalogClient() {
           </button>
           <label className="sr-only" htmlFor="sort">Сортування</label>
           <select id="sort" className="field flex-1 md:flex-none md:!w-auto" value={sort} onChange={(e) => setSort(e.target.value)}>
-            <option value="price-asc">Спочатку дешевші</option>
-            <option value="price-desc">Спочатку дорожчі</option>
+            <option value="price-asc">Від дешевих</option>
+            <option value="price-desc">Від дорогих</option>
             <option value="name">За назвою</option>
           </select>
         </div>
-        <p className="small mb-6">Знайдено <b className="text-ink">{list.length}</b> {list.length % 10 === 1 && list.length % 100 !== 11 ? "вікно" : [2, 3, 4].includes(list.length % 10) && ![12, 13, 14].includes(list.length % 100) ? "вікна" : "вікон"} · ціна за двокамерний склопакет і білий профіль — колір і скло змінюйте на картці</p>
+        {chips.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 mb-4">
+            {chips.map((c) => (
+              <button key={c.key} type="button" onClick={c.off} className="h-9 pl-3 pr-2 inline-flex items-center gap-1.5 bg-ink text-bg text-sm font-medium" aria-label={`Прибрати фільтр: ${c.label}`}>{c.label}<Icon name="x" size={16} /></button>
+            ))}
+            <button type="button" onClick={reset} className="h-9 px-2 text-sm font-semibold text-text-2 hover:text-ink underline underline-offset-4">Скинути все</button>
+          </div>
+        )}
+        <p className="small mb-6">Знайдено <b className="text-ink">{list.length}</b> {list.length % 10 === 1 && list.length % 100 !== 11 ? "вікно" : [2, 3, 4].includes(list.length % 10) && ![12, 13, 14].includes(list.length % 100) ? "вікна" : "вікон"} · натисніть на картку, щоб побачити деталі та змінити параметри</p>
 
         {list.length === 0 ? (
           <div className="bg-surface p-10 text-center flex flex-col items-center gap-4">

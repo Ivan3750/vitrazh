@@ -42,10 +42,10 @@ export default function ProductConfigurator({ product, onAdded }) {
   );
 
   return (
-    <div className="grid gap-8 md:grid-cols-[240px_1fr]">
+    <div className="grid gap-10 md:grid-cols-[minmax(0,380px)_1fr]">
       <div className="hidden md:block">
         <div className="relative aspect-square bg-soft">
-          {product.image ? <Image src={product.image} alt={product.title} fill sizes="220px" className="object-cover" /> : <ProductArt depth={product.depth} color={choices.color} className="w-full h-full" />}
+          {product.image ? <Image src={product.image} alt={product.title} fill sizes="380px" className="object-cover" /> : <ProductArt depth={product.depth} color={choices.color} className="w-full h-full" />}
         </div>
         <p className="text-sm text-text-2 mt-4 leading-relaxed">{product.description}</p>
         {product.features && <ul className="mt-4 flex flex-col gap-2 text-sm">{product.features.map((f) => <li key={f} className="flex gap-2"><Icon name="check" size={16} className="text-accent-fg shrink-0 mt-0.5" />{f}</li>)}</ul>}
@@ -81,7 +81,7 @@ export default function ProductConfigurator({ product, onAdded }) {
 
         {(product.extras ?? []).map((e) => (
           <label key={e.id} className="flex items-center gap-3 text-sm cursor-pointer">
-            <input type="checkbox" className="accent-accent w-4 h-4" checked={extras.includes(e.id)} onChange={() => setExtras((a) => (a.includes(e.id) ? a.filter((x) => x !== e.id) : [...a, e.id]))} />
+            <input type="checkbox" className="accent-[#0a0a0a] w-4 h-4" checked={extras.includes(e.id)} onChange={() => setExtras((a) => (a.includes(e.id) ? a.filter((x) => x !== e.id) : [...a, e.id]))} />
             {e.label} <span className="text-text-2">+{fmt(e.price)}</span>
           </label>
         ))}

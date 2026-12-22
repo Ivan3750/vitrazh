@@ -32,11 +32,11 @@ export default function WindowQuickView({ item, initialGlass = "g2", initialColo
   ].filter((r) => r[1]);
 
   return (
-    <div className="grid gap-8 md:grid-cols-[1fr_1.1fr]">
+    <div className="grid gap-10 md:grid-cols-[1.15fr_1fr]">
       <div className="flex flex-col gap-4">
-        <div className="panel relative grid place-items-center p-8 min-h-[280px]">
+        <div className="relative grid place-items-center bg-[#efeee9] p-10 min-h-[360px]">
           {tag && <span className="badge absolute left-4 top-4">{tag.tag}</span>}
-          <WindowDiagram cols={item.cols} width={item.width} height={item.height} color={color} dims maxW={260} maxH={260} />
+          <WindowDiagram cols={item.cols} width={item.width} height={item.height} color={color} dims maxW={item.cols.length > 2 ? 520 : 400} maxH={340} />
         </div>
         <dl className="divide-y divide-line text-sm">
           {rows.map(([k, v]) => (
@@ -59,7 +59,7 @@ export default function WindowQuickView({ item, initialGlass = "g2", initialColo
         <Seg label="Колір профілю">
           <div className="flex flex-wrap gap-2">
             {COLORS.map((c) => (
-              <button key={c.id} type="button" onClick={() => setColor(c.id)} aria-pressed={color === c.id} className={`h-10 px-3 flex items-center gap-2 text-sm font-medium transition-all ${color === c.id ? "ring-2 ring-sel bg-accent/15 text-ink" : "bg-surface-2 text-text-2 hover:text-ink"}`}>
+              <button key={c.id} type="button" onClick={() => setColor(c.id)} aria-pressed={color === c.id} className={`h-10 px-3 flex items-center gap-2 text-sm font-medium transition-all ${color === c.id ? "ring-2 ring-sel bg-surface-2 text-ink" : "bg-surface-2 text-text-2 hover:text-ink"}`}>
                 <span className="w-4 h-4 shadow-[inset_0_0_0_1px_rgba(0,0,0,.25)]" style={{ background: c.swatch }} />{c.label}
               </button>
             ))}
